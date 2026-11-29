@@ -13,20 +13,21 @@ Site en ligne : https://teiki5320.github.io/ecole-alexia/
 - **Côté bénévoles** : il n'y a pas de code, on saisit seulement son prénom, qui s'inscrit dans le journal. Le prénom reste mémorisé sur l'appareil, et toucher son initiale en haut à droite permet de se déconnecter.
 - **↺ en haut de l'écran** : réinitialise la démo, c'est-à-dire qu'il efface tout et remet les données d'exemple.
 
-Avant la mise en service, il faut remplacer les mentions entre crochets dans `index.html`, `js/app-v1.js` et `js/data-v1.js` : `[NOM DE L'APEL]`, `[PRIX]`, `[MONTANT]` et `[LIEU ET HORAIRES]`.
+Avant la mise en service, il faut remplacer les mentions entre crochets dans `index.html`, `js/app-v2.js` et `js/data-v1.js` : `[NOM DE L'APEL]`, `[PRIX]`, `[MONTANT]` et `[LIEU ET HORAIRES]`.
 
 ## Fichiers
 
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Page servie par GitHub Pages : une copie de la dernière version numérotée |
-| `index-v1.html` | Version 1 de la page |
-| `css/style-v1.css` | Le style de la maquette |
-| `js/data-v1.js` | **Tout** l'accès aux données, et rien d'autre |
-| `js/app-v1.js` | Les écrans et la navigation |
+| `index-v2.html` | Version 2 de la page (en ligne) : chaque catégorie a sa couleur, son icône et sa section |
+| `css/style-v2.css` | Le style de la maquette, avec les couleurs des catégories |
+| `js/data-v1.js` | **Tout** l'accès aux données, et rien d'autre (inchangé en v2) |
+| `js/app-v2.js` | Les écrans et la navigation |
+| `index-v1.html`, `css/style-v1.css`, `js/app-v1.js` | Version 1, gardée telle quelle |
 | `maquette/malle-a-costumes-v9.html` | La maquette validée, gardée comme référence |
 
-Pour faire une nouvelle version, on copie les fichiers en `-v2`, on modifie, puis on recopie `index-v2.html` en `index.html`.
+Pour faire une nouvelle version, on copie les fichiers en `-v3`, on modifie, puis on recopie `index-v3.html` en `index.html`.
 
 Il n'y a ni framework ni étape de build. Pour tester en local :
 
