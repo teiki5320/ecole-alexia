@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Malle à costumes – maquette cliquable</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8F0;--ink:#1F2340;--mute:#5B5F7A;--line:#E5D9CA;--soft:#EFE4D6;--acc:#C2410C;--acc2:#9A3412;--ok:#0F766E;--okbg:#D7F0EC;--warn:#92400E;--warnbg:#FEF3C7;--bad:#B42318;--badbg:#FDECEA}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;height:100%;background:#E9E1D6;font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+.stage{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px}
+.switch{display:flex;gap:4px;background:#FFFFFF;border-radius:14px;padding:4px;box-shadow:0 1px 0 var(--soft)}
+.switch button{height:40px;padding:0 12px;border:none;border-radius:10px;background:transparent;font:600 14px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.switch button.on{background:var(--ink);color:#fff}
+.phone{width:390px;max-width:100%;height:844px;max-height:calc(100vh - 80px);min-height:640px;background:var(--bg);border-radius:32px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(31,35,64,.18)}
+
+.scroll{flex:1;overflow-y:auto;padding-bottom:110px}
+.scroll.nonav{padding-bottom:24px}
+h1,h2,.baloo{font-family:'Baloo 2',sans-serif}
+h1{margin:0;font-size:26px;font-weight:800;line-height:1.1}
+h2{margin:0;font-size:19px;font-weight:700}
+.pad{padding:0 20px}
+.top{padding:18px 20px 10px;display:flex;align-items:center;gap:8px}
+.muted{color:var(--mute)}
+.small{font-size:13px}.xs{font-size:12px}
+.card{background:#fff;border-radius:18px;padding:12px}
+.row{display:flex;align-items:center;gap:12px}
+.col{display:flex;flex-direction:column;gap:2px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.thumb{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pill{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.p-ok{color:var(--ok);background:var(--okbg)}.p-warn{color:var(--warn);background:var(--warnbg)}.p-bad{color:var(--bad);background:var(--badbg)}.p-mute{color:var(--mute);background:#F3E9DC}
+.btn{height:52px;border:none;border-radius:16px;background:var(--acc);color:#fff;font:700 16px Inter,sans-serif;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:hover{background:var(--acc2)}
+.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ok{background:var(--ok)}
+.btn.sm{height:40px;font-size:14px;border-radius:12px}
+.link{background:none;border:none;color:var(--acc);font:600 13px Inter,sans-serif;cursor:pointer;padding:8px 0}
+.icon{width:44px;height:44px;border-radius:14px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+label{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+input,select,textarea{height:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;padding:0 14px;font:16px Inter,system-ui,sans-serif;color:var(--ink);width:100%;max-width:100%;-webkit-appearance:none;appearance:none}
+input[type=date]{display:flex;align-items:center;line-height:48px}
+select{background-image:linear-gradient(45deg,transparent 50%,#5B5F7A 50%),linear-gradient(135deg,#5B5F7A 50%,transparent 50%);background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.field{margin-bottom:14px}
+.item{background:#fff;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;cursor:pointer;border:none;text-align:left;font:inherit;color:inherit}
+.item .ph{height:88px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.nav{position:absolute;left:0;right:0;bottom:0;height:72px;background:#fff;border-top:1px solid var(--soft);display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.nav button{border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 11px Inter,sans-serif;color:var(--mute);cursor:pointer}
+.nav button.on{color:var(--acc);font-weight:700}
+.fab{position:absolute;right:20px;bottom:88px;height:54px;padding:0 20px;border-radius:27px;background:var(--acc);color:#fff;border:none;font:700 15px Inter,sans-serif;display:flex;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(194,65,12,.3);cursor:pointer}
+.hero{background:var(--acc);color:#fff;padding:22px 20px 20px;border-radius:0 0 28px 28px}
+.search{margin-top:10px;height:46px;border-radius:14px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px}
+.search input{border:none;height:44px;padding:0;outline:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#F3E9DC;border-radius:14px;padding:4px}
+.seg button{height:40px;border:none;border-radius:11px;background:transparent;font:500 13px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.seg button.on{background:#fff;font-weight:700}
+.toggle{width:52px;height:32px;border-radius:16px;border:none;position:relative;cursor:pointer;background:#C9BFB2;flex-shrink:0}
+.toggle.on{background:var(--ok)}
+.toggle span{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;background:#fff;transition:left .15s}
+.toggle.on span{left:24px}
+.toast{position:absolute;left:20px;right:20px;bottom:90px;background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;font-weight:600;z-index:5}
+.banner{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:16px;padding:0 16px;height:52px;border:none;width:100%;font:600 14px Inter,sans-serif;cursor:pointer;text-align:left}
+.badge{width:26px;height:26px;border-radius:13px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.avatar{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.empty{text-align:center;padding:30px 10px;color:var(--mute);font-size:14px}
+.sr{position:absolute;left:-9999px}
+@media (max-width:600px){
+html,body{background:var(--bg)}
+.stage{display:block;padding:0;min-height:0}
+.switch{position:sticky;top:0;z-index:20;padding-top:max(4px,env(safe-area-inset-top));border-radius:0;width:100%;justify-content:center;box-shadow:0 1px 0 var(--soft)}
+.phone{width:100%;max-width:none;height:auto;min-height:calc(100vh - 48px);max-height:none;border-radius:0;box-shadow:none;overflow:visible}
+.scroll{overflow:visible;flex:none}
+.nav,.fab,.toast{position:fixed}
+.nav{height:auto;min-height:72px;padding-bottom:env(safe-area-inset-bottom);z-index:15}
+.fab{z-index:16}.toast{z-index:30}
+}
+#nojs{--bg:#FFF8F0;--ink:#1F2340;--mute:#5B5F7A;--line:#E5D9CA;--soft:#EFE4D6;--acc:#C2410C;--ok:#0F766E}
+#nojs *{box-sizing:border-box;min-width:0}
+#nojs{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:auto}
+#nojs{margin:0;background:#E9E1D6;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-size:15px;line-height:1.4}
+#nojs a{color:inherit;text-decoration:none}
+#nojs h1,#nojs h2,#nojs .num,#nojs .big{font-family:"Baloo 2",-apple-system,"Segoe UI",sans-serif}
+#nojs h1{margin:0;font-size:25px;font-weight:800;line-height:1.1}
+#nojs h2{margin:0;font-size:19px;font-weight:700}
+#nojs .big{font-size:29px;font-weight:800;margin:0;line-height:1.1}
+#nojs p{margin:0}
+#nojs .r{position:fixed;top:0;left:0;opacity:0;width:1px;height:1px;pointer-events:none}
+#nojs .screen{display:none;position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg)}
+#nojs .screen>.switch,#nojs .screen>.body{max-width:430px;margin:0 auto}
+#nojs label{cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,.08)}
+#nojs .switch{display:flex;justify-content:center;gap:4px;background:#fff;padding:6px;border-bottom:1px solid var(--soft)}
+#nojs .switch label{height:40px;padding:0 16px;border-radius:10px;display:flex;align-items:center;font-weight:600;font-size:14px}
+#nojs .switch label.on{background:var(--ink);color:#fff}
+#nojs .body{padding-bottom:100px}
+#nojs .pad{padding:0 18px}
+#nojs .top{padding:16px 18px 10px;display:flex;align-items:center;gap:8px}
+#nojs .between{justify-content:space-between}
+#nojs .row{display:flex;align-items:center;gap:12px}
+#nojs .row.start,#nojs .start{align-items:flex-start}
+#nojs .row.gap{gap:8px}
+#nojs .wrap{flex-wrap:wrap}
+#nojs .col{display:flex;flex-direction:column;gap:2px}
+#nojs .stack{display:flex;flex-direction:column;gap:12px}
+#nojs .center{text-align:center;justify-content:center;align-items:center}
+#nojs .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+#nojs .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#nojs .muted{color:var(--mute)}
+#nojs .small{font-size:13px}
+#nojs .xs{font-size:12px}
+#nojs .card{background:#fff;border-radius:18px;padding:12px}
+#nojs .card.late{border:1.5px solid #F4C7C3}
+#nojs .dashed{border:1.5px dashed var(--line);padding:22px}
+#nojs .num{font-size:26px;font-weight:800;line-height:1}
+#nojs .thumb{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#nojs .pill{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;white-space:nowrap;align-self:flex-start}
+#nojs .p-ok{color:#0F766E;background:#D7F0EC}
+#nojs .p-warn{color:#92400E;background:#FEF3C7}
+#nojs .p-bad{color:#B42318;background:#FDECEA}
+#nojs .p-mute{color:var(--mute);background:#F3E9DC}
+#nojs .btn{min-height:52px;border-radius:16px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;margin-top:4px}
+#nojs .btn.mini{min-height:38px;font-size:13px;border-radius:12px;padding:0 12px;margin:0}
+#nojs .btn.mini2{flex:1;min-height:44px;font-size:14px;border-radius:12px;margin:0}
+#nojs .btn.ok{background:var(--ok)}
+#nojs .btn.mini.ok{background:#fff;color:var(--ok);border:1.5px solid var(--ok)}
+#nojs .btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+#nojs .link{color:var(--acc);font-weight:600;font-size:13px;padding:10px 0;display:inline-block}
+#nojs .icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#nojs .icon.round{position:absolute;top:14px;left:14px;background:#fff;border-radius:22px}
+#nojs .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#nojs .chip{height:36px;padding:0 13px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+#nojs .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#nojs .chip.grow{flex:1}
+#nojs .item{background:#fff;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px}
+#nojs .item .ph{height:90px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+#nojs .item .ph.short{height:78px}
+#nojs .hero{background:var(--acc);color:#fff;padding:20px 18px 18px;border-radius:0 0 26px 26px}
+#nojs .hero p{font-size:14px;margin-top:6px}
+#nojs .search{margin-top:12px;background:#fff;border-radius:14px;height:46px;display:flex;align-items:center;padding:0 14px}
+#nojs .search input{border:none;height:44px;padding:0;width:100%;font-size:16px;background:transparent;outline:none}
+#nojs .photo{height:250px;position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+#nojs .photo .xs{position:absolute;bottom:12px;color:#3B4060}
+#nojs .field{margin-bottom:14px}
+#nojs .field>label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+#nojs input{height:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;padding:0 14px;font-size:16px;font-family:inherit;color:var(--ink);width:100%;-webkit-appearance:none;appearance:none}
+#nojs .note{background:#FEF3C7;border-radius:14px;padding:12px 14px;font-size:13px;color:#5C3A06;margin-bottom:12px}
+#nojs .okcircle{width:110px;height:110px;border-radius:55px;background:#D7F0EC;color:var(--ok);display:flex;align-items:center;justify-content:center;margin:0 auto}
+#nojs .okcircle.gray{background:#F3E9DC;color:var(--mute)}
+#nojs .banner{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:16px;padding:0 16px;height:52px;font-weight:600;font-size:14px}
+#nojs .badge{width:26px;height:26px;border-radius:13px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+#nojs .avatar{width:40px;height:40px;border-radius:20px;background:#FDE3D3;color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+#nojs .fab{position:fixed;right:max(18px,calc(50vw - 197px));bottom:86px;height:54px;padding:0 20px;border-radius:27px;background:var(--acc);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(194,65,12,.3);z-index:5}
+#nojs .nav{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;background:#fff;border-top:1px solid var(--soft);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:6}
+#nojs .nav label{height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--mute)}
+#nojs .nav label.on{color:var(--acc);font-weight:700}
+#nojs .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#F3E9DC;border-radius:14px;padding:4px}
+#nojs .seg label{height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:13px}
+#nojs .seg label.on{background:#fff;font-weight:700}
+#nojs .toggle{width:52px;height:32px;border-radius:16px;background:var(--ok);position:relative;flex-shrink:0}
+#nojs .toggle span{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:12px;background:#fff}
+#nojs .bar{height:10px;border-radius:5px;background:#F3E9DC;overflow:hidden}
+#nojs .bar div{height:100%;background:var(--ok)}
+#nojs .label{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.05em;text-transform:uppercase;margin:6px 0 4px}
+#nojs .logrow{padding:10px 0;border-bottom:1px solid var(--soft)}
+#nojs #r-vitrine:checked~#vitrine,#nojs #r-fiche-pirate:checked~#fiche-pirate,#nojs #r-reserver-pirate:checked~#reserver-pirate,#nojs #r-envoye-pirate:checked~#envoye-pirate,#nojs #r-fiche-dino:checked~#fiche-dino,#nojs #r-reserver-dino:checked~#reserver-dino,#nojs #r-envoye-dino:checked~#envoye-dino,#nojs #r-fiche-chevalier:checked~#fiche-chevalier,#nojs #r-reserver-chevalier:checked~#reserver-chevalier,#nojs #r-envoye-chevalier:checked~#envoye-chevalier,#nojs #r-fiche-couronne:checked~#fiche-couronne,#nojs #r-reserver-couronne:checked~#reserver-couronne,#nojs #r-envoye-couronne:checked~#envoye-couronne,#nojs #r-fiche-fee:checked~#fiche-fee,#nojs #r-reserver-fee:checked~#reserver-fee,#nojs #r-envoye-fee:checked~#envoye-fee,#nojs #r-fiche-cowboy:checked~#fiche-cowboy,#nojs #r-reserver-cowboy:checked~#reserver-cowboy,#nojs #r-envoye-cowboy:checked~#envoye-cowboy,#nojs #r-fiche-princesse:checked~#fiche-princesse,#nojs #r-reserver-princesse:checked~#reserver-princesse,#nojs #r-envoye-princesse:checked~#envoye-princesse,#nojs #r-fiche-lion:checked~#fiche-lion,#nojs #r-reserver-lion:checked~#reserver-lion,#nojs #r-envoye-lion:checked~#envoye-lion,#nojs #r-accueil:checked~#accueil,#nojs #r-demandes:checked~#demandes,#nojs #r-acceptee:checked~#acceptee,#nojs #r-refusee:checked~#refusee,#nojs #r-rendu:checked~#rendu,#nojs #r-loue:checked~#loue,#nojs #r-ajoute:checked~#ajoute,#nojs #r-inv-fini:checked~#inv-fini,#nojs #r-catalogue:checked~#catalogue,#nojs #r-ajout:checked~#ajout,#nojs #r-nouvelle:checked~#nouvelle,#nojs #r-locations:checked~#locations,#nojs #r-locations-res:checked~#locations-res,#nojs #r-locations-hist:checked~#locations-hist,#nojs #r-inventaire:checked~#inventaire,#nojs #r-journal:checked~#journal{display:block}
+#nojs .screen{z-index:50}#nojs{position:fixed;inset:0;z-index:50;background:#FFF8F0;font-family:Inter,-apple-system,sans-serif;color:#1F2340;font-size:15px;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="nojs"><input type="radio" name="ecran" id="r-vitrine" class="r" checked><input type="radio" name="ecran" id="r-fiche-pirate" class="r"><input type="radio" name="ecran" id="r-reserver-pirate" class="r"><input type="radio" name="ecran" id="r-envoye-pirate" class="r"><input type="radio" name="ecran" id="r-fiche-dino" class="r"><input type="radio" name="ecran" id="r-reserver-dino" class="r"><input type="radio" name="ecran" id="r-envoye-dino" class="r"><input type="radio" name="ecran" id="r-fiche-chevalier" class="r"><input type="radio" name="ecran" id="r-reserver-chevalier" class="r"><input type="radio" name="ecran" id="r-envoye-chevalier" class="r"><input type="radio" name="ecran" id="r-fiche-couronne" class="r"><input type="radio" name="ecran" id="r-reserver-couronne" class="r"><input type="radio" name="ecran" id="r-envoye-couronne" class="r"><input type="radio" name="ecran" id="r-fiche-fee" class="r"><input type="radio" name="ecran" id="r-reserver-fee" class="r"><input type="radio" name="ecran" id="r-envoye-fee" class="r"><input type="radio" name="ecran" id="r-fiche-cowboy" class="r"><input type="radio" name="ecran" id="r-reserver-cowboy" class="r"><input type="radio" name="ecran" id="r-envoye-cowboy" class="r"><input type="radio" name="ecran" id="r-fiche-princesse" class="r"><input type="radio" name="ecran" id="r-reserver-princesse" class="r"><input type="radio" name="ecran" id="r-envoye-princesse" class="r"><input type="radio" name="ecran" id="r-fiche-lion" class="r"><input type="radio" name="ecran" id="r-reserver-lion" class="r"><input type="radio" name="ecran" id="r-envoye-lion" class="r"><input type="radio" name="ecran" id="r-accueil" class="r"><input type="radio" name="ecran" id="r-demandes" class="r"><input type="radio" name="ecran" id="r-acceptee" class="r"><input type="radio" name="ecran" id="r-refusee" class="r"><input type="radio" name="ecran" id="r-rendu" class="r"><input type="radio" name="ecran" id="r-loue" class="r"><input type="radio" name="ecran" id="r-ajoute" class="r"><input type="radio" name="ecran" id="r-inv-fini" class="r"><input type="radio" name="ecran" id="r-catalogue" class="r"><input type="radio" name="ecran" id="r-ajout" class="r"><input type="radio" name="ecran" id="r-nouvelle" class="r"><input type="radio" name="ecran" id="r-locations" class="r"><input type="radio" name="ecran" id="r-locations-res" class="r"><input type="radio" name="ecran" id="r-locations-hist" class="r"><input type="radio" name="ecran" id="r-inventaire" class="r"><input type="radio" name="ecran" id="r-journal" class="r">
+<section id="fiche-pirate" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="photo" style="background:#FDE3D3"><label for="r-vitrine" class="icon round" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><svg aria-hidden="true" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg><span class="xs">Photo du déguisement</span></div>
+<div class="pad stack">
+<div class="row between start"><div class="col"><h1>Pirate</h1><span class="muted">6-8 ans · Déguisement</span></div><span class="pill p-warn">Dispo le 25/11</span></div>
+<div class="grid2"><div class="card col"><span class="xs muted">Location · tarif unique</span><span class="num">[PRIX] €</span></div>
+<div class="card col"><span class="xs muted">Caution</span><span class="num">[MONTANT] €</span><span class="xs muted">rendue au retour</span></div></div>
+<div><b>Déjà pris</b><div class="card row"><span>Prêté en ce moment · dispo le 25/11</span></div></div>
+<label for="r-reserver-pirate" class="btn">Réserver</label></div></div></section>
+<section id="reserver-pirate" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body"><div class="top"><label for="r-fiche-pirate" class="icon" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><div class="col"><h1>Réserver</h1></div></div>
+<div class="pad"><div class="card row" style="margin-bottom:16px"><div class="thumb" style="background:#FDE3D3"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Pirate · 6-8 ans</b><span class="xs muted">[PRIX] € + caution [MONTANT] €</span></div></div>
+<div class="field"><label>Votre nom</label><input type="text" placeholder="Prénom et nom du parent"></div>
+<div class="row gap"><div style="flex:3"><div class="field"><label>Prénom de l'enfant</label><input type="text" placeholder="Léo"></div></div><div style="flex:2"><div class="field"><label>Classe</label><input type="text" value="CM1"></div></div></div>
+<div class="field"><label>Téléphone</label><input type="text" placeholder="06 …"></div>
+<div class="row gap"><div style="flex:1"><div class="field"><label>Retrait le</label><input type="text" value="ven. 5 déc."></div></div><div style="flex:1"><div class="field"><label>Retour le</label><input type="text" value="ven. 12 déc."></div></div></div>
+<div class="note">Retrait et retour : [LIEU ET HORAIRES]. Le paiement et la caution se font sur place.</div>
+<label for="r-envoye-pirate" class="btn">Envoyer ma demande</label></div></div></section>
+<section id="envoye-pirate" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="pad stack" style="padding-top:50px;gap:20px"><div class="center stack">
+<div class="okcircle"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Demande envoyée !</h1>
+<p class="muted">Un bénévole de l'APEL la valide et vous envoie un SMS de confirmation.</p></div>
+<div class="card stack"><div class="row between"><span class="muted">Déguisement</span><b>Pirate</b></div>
+<div class="row between"><span class="muted">Retrait</span><b>ven. 5 déc.</b></div>
+<div class="row between"><span class="muted">Retour</span><b>ven. 12 déc.</b></div>
+<div class="row between"><span class="muted">À régler sur place</span><b>[PRIX] € + caution</b></div></div>
+<label for="r-vitrine" class="btn">Retour au catalogue</label>
+<label for="r-demandes" class="link center">Voir la demande côté bénévoles →</label></div></div></section>
+<section id="fiche-dino" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="photo" style="background:#D7F0EC"><label for="r-vitrine" class="icon round" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><svg aria-hidden="true" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg><span class="xs">Photo du déguisement</span></div>
+<div class="pad stack">
+<div class="row between start"><div class="col"><h1>Dinosaure</h1><span class="muted">4-6 ans · Déguisement</span></div><span class="pill p-warn">Dispo le 1/12</span></div>
+<div class="grid2"><div class="card col"><span class="xs muted">Location · tarif unique</span><span class="num">[PRIX] €</span></div>
+<div class="card col"><span class="xs muted">Caution</span><span class="num">[MONTANT] €</span><span class="xs muted">rendue au retour</span></div></div>
+<div><b>Déjà pris</b><div class="card row"><span>Prêté en ce moment · dispo le 1/12</span></div></div>
+<label for="r-reserver-dino" class="btn">Réserver</label></div></div></section>
+<section id="reserver-dino" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body"><div class="top"><label for="r-fiche-dino" class="icon" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><div class="col"><h1>Réserver</h1></div></div>
+<div class="pad"><div class="card row" style="margin-bottom:16px"><div class="thumb" style="background:#D7F0EC"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Dinosaure · 4-6 ans</b><span class="xs muted">[PRIX] € + caution [MONTANT] €</span></div></div>
+<div class="field"><label>Votre nom</label><input type="text" placeholder="Prénom et nom du parent"></div>
+<div class="row gap"><div style="flex:3"><div class="field"><label>Prénom de l'enfant</label><input type="text" placeholder="Léo"></div></div><div style="flex:2"><div class="field"><label>Classe</label><input type="text" value="CM1"></div></div></div>
+<div class="field"><label>Téléphone</label><input type="text" placeholder="06 …"></div>
+<div class="row gap"><div style="flex:1"><div class="field"><label>Retrait le</label><input type="text" value="ven. 5 déc."></div></div><div style="flex:1"><div class="field"><label>Retour le</label><input type="text" value="ven. 12 déc."></div></div></div>
+<div class="note">Retrait et retour : [LIEU ET HORAIRES]. Le paiement et la caution se font sur place.</div>
+<label for="r-envoye-dino" class="btn">Envoyer ma demande</label></div></div></section>
+<section id="envoye-dino" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="pad stack" style="padding-top:50px;gap:20px"><div class="center stack">
+<div class="okcircle"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Demande envoyée !</h1>
+<p class="muted">Un bénévole de l'APEL la valide et vous envoie un SMS de confirmation.</p></div>
+<div class="card stack"><div class="row between"><span class="muted">Déguisement</span><b>Dinosaure</b></div>
+<div class="row between"><span class="muted">Retrait</span><b>ven. 5 déc.</b></div>
+<div class="row between"><span class="muted">Retour</span><b>ven. 12 déc.</b></div>
+<div class="row between"><span class="muted">À régler sur place</span><b>[PRIX] € + caution</b></div></div>
+<label for="r-vitrine" class="btn">Retour au catalogue</label>
+<label for="r-demandes" class="link center">Voir la demande côté bénévoles →</label></div></div></section>
+<section id="fiche-chevalier" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="photo" style="background:#DCEBFB"><label for="r-vitrine" class="icon round" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><svg aria-hidden="true" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg><span class="xs">Photo du déguisement</span></div>
+<div class="pad stack">
+<div class="row between start"><div class="col"><h1>Chevalier</h1><span class="muted">8-10 ans · Déguisement</span></div><span class="pill p-ok">Disponible</span></div>
+<div class="grid2"><div class="card col"><span class="xs muted">Location · tarif unique</span><span class="num">[PRIX] €</span></div>
+<div class="card col"><span class="xs muted">Caution</span><span class="num">[MONTANT] €</span><span class="xs muted">rendue au retour</span></div></div>
+<div><b>Déjà pris</b><p class="small muted">Libre pour le moment</p></div>
+<label for="r-reserver-chevalier" class="btn">Réserver</label></div></div></section>
+<section id="reserver-chevalier" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body"><div class="top"><label for="r-fiche-chevalier" class="icon" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><div class="col"><h1>Réserver</h1></div></div>
+<div class="pad"><div class="card row" style="margin-bottom:16px"><div class="thumb" style="background:#DCEBFB"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Chevalier · 8-10 ans</b><span class="xs muted">[PRIX] € + caution [MONTANT] €</span></div></div>
+<div class="field"><label>Votre nom</label><input type="text" placeholder="Prénom et nom du parent"></div>
+<div class="row gap"><div style="flex:3"><div class="field"><label>Prénom de l'enfant</label><input type="text" placeholder="Léo"></div></div><div style="flex:2"><div class="field"><label>Classe</label><input type="text" value="CM1"></div></div></div>
+<div class="field"><label>Téléphone</label><input type="text" placeholder="06 …"></div>
+<div class="row gap"><div style="flex:1"><div class="field"><label>Retrait le</label><input type="text" value="ven. 5 déc."></div></div><div style="flex:1"><div class="field"><label>Retour le</label><input type="text" value="ven. 12 déc."></div></div></div>
+<div class="note">Retrait et retour : [LIEU ET HORAIRES]. Le paiement et la caution se font sur place.</div>
+<label for="r-envoye-chevalier" class="btn">Envoyer ma demande</label></div></div></section>
+<section id="envoye-chevalier" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="pad stack" style="padding-top:50px;gap:20px"><div class="center stack">
+<div class="okcircle"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Demande envoyée !</h1>
+<p class="muted">Un bénévole de l'APEL la valide et vous envoie un SMS de confirmation.</p></div>
+<div class="card stack"><div class="row between"><span class="muted">Déguisement</span><b>Chevalier</b></div>
+<div class="row between"><span class="muted">Retrait</span><b>ven. 5 déc.</b></div>
+<div class="row between"><span class="muted">Retour</span><b>ven. 12 déc.</b></div>
+<div class="row between"><span class="muted">À régler sur place</span><b>[PRIX] € + caution</b></div></div>
+<label for="r-vitrine" class="btn">Retour au catalogue</label>
+<label for="r-demandes" class="link center">Voir la demande côté bénévoles →</label></div></div></section>
+<section id="fiche-couronne" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="photo" style="background:#FEF3C7"><label for="r-vitrine" class="icon round" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><svg aria-hidden="true" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg><span class="xs">Photo du déguisement</span></div>
+<div class="pad stack">
+<div class="row between start"><div class="col"><h1>Couronne dorée</h1><span class="muted">Taille unique · Accessoire</span></div><span class="pill p-warn">Dispo le 27/11</span></div>
+<div class="grid2"><div class="card col"><span class="xs muted">Location · tarif unique</span><span class="num">[PRIX] €</span></div>
+<div class="card col"><span class="xs muted">Caution</span><span class="num">[MONTANT] €</span><span class="xs muted">rendue au retour</span></div></div>
+<div><b>Déjà pris</b><div class="card row"><span>Prêté en ce moment · dispo le 27/11</span></div></div>
+<label for="r-reserver-couronne" class="btn">Réserver</label></div></div></section>
+<section id="reserver-couronne" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body"><div class="top"><label for="r-fiche-couronne" class="icon" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><div class="col"><h1>Réserver</h1></div></div>
+<div class="pad"><div class="card row" style="margin-bottom:16px"><div class="thumb" style="background:#FEF3C7"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Couronne dorée · Taille unique</b><span class="xs muted">[PRIX] € + caution [MONTANT] €</span></div></div>
+<div class="field"><label>Votre nom</label><input type="text" placeholder="Prénom et nom du parent"></div>
+<div class="row gap"><div style="flex:3"><div class="field"><label>Prénom de l'enfant</label><input type="text" placeholder="Léo"></div></div><div style="flex:2"><div class="field"><label>Classe</label><input type="text" value="CM1"></div></div></div>
+<div class="field"><label>Téléphone</label><input type="text" placeholder="06 …"></div>
+<div class="row gap"><div style="flex:1"><div class="field"><label>Retrait le</label><input type="text" value="ven. 5 déc."></div></div><div style="flex:1"><div class="field"><label>Retour le</label><input type="text" value="ven. 12 déc."></div></div></div>
+<div class="note">Retrait et retour : [LIEU ET HORAIRES]. Le paiement et la caution se font sur place.</div>
+<label for="r-envoye-couronne" class="btn">Envoyer ma demande</label></div></div></section>
+<section id="envoye-couronne" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="pad stack" style="padding-top:50px;gap:20px"><div class="center stack">
+<div class="okcircle"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Demande envoyée !</h1>
+<p class="muted">Un bénévole de l'APEL la valide et vous envoie un SMS de confirmation.</p></div>
+<div class="card stack"><div class="row between"><span class="muted">Déguisement</span><b>Couronne dorée</b></div>
+<div class="row between"><span class="muted">Retrait</span><b>ven. 5 déc.</b></div>
+<div class="row between"><span class="muted">Retour</span><b>ven. 12 déc.</b></div>
+<div class="row between"><span class="muted">À régler sur place</span><b>[PRIX] € + caution</b></div></div>
+<label for="r-vitrine" class="btn">Retour au catalogue</label>
+<label for="r-demandes" class="link center">Voir la demande côté bénévoles →</label></div></div></section>
+<section id="fiche-fee" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="photo" style="background:#E8E4FB"><label for="r-vitrine" class="icon round" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><svg aria-hidden="true" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg><span class="xs">Photo du déguisement</span></div>
+<div class="pad stack">
+<div class="row between start"><div class="col"><h1>Fée</h1><span class="muted">4-6 ans · Déguisement</span></div><span class="pill p-ok">Disponible</span></div>
+<div class="grid2"><div class="card col"><span class="xs muted">Location · tarif unique</span><span class="num">[PRIX] €</span></div>
+<div class="card col"><span class="xs muted">Caution</span><span class="num">[MONTANT] €</span><span class="xs muted">rendue au retour</span></div></div>
+<div><b>Déjà pris</b><p class="small muted">Libre pour le moment</p></div>
+<label for="r-reserver-fee" class="btn">Réserver</label></div></div></section>
+<section id="reserver-fee" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body"><div class="top"><label for="r-fiche-fee" class="icon" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><div class="col"><h1>Réserver</h1></div></div>
+<div class="pad"><div class="card row" style="margin-bottom:16px"><div class="thumb" style="background:#E8E4FB"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Fée · 4-6 ans</b><span class="xs muted">[PRIX] € + caution [MONTANT] €</span></div></div>
+<div class="field"><label>Votre nom</label><input type="text" placeholder="Prénom et nom du parent"></div>
+<div class="row gap"><div style="flex:3"><div class="field"><label>Prénom de l'enfant</label><input type="text" placeholder="Léo"></div></div><div style="flex:2"><div class="field"><label>Classe</label><input type="text" value="CM1"></div></div></div>
+<div class="field"><label>Téléphone</label><input type="text" placeholder="06 …"></div>
+<div class="row gap"><div style="flex:1"><div class="field"><label>Retrait le</label><input type="text" value="ven. 5 déc."></div></div><div style="flex:1"><div class="field"><label>Retour le</label><input type="text" value="ven. 12 déc."></div></div></div>
+<div class="note">Retrait et retour : [LIEU ET HORAIRES]. Le paiement et la caution se font sur place.</div>
+<label for="r-envoye-fee" class="btn">Envoyer ma demande</label></div></div></section>
+<section id="envoye-fee" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="pad stack" style="padding-top:50px;gap:20px"><div class="center stack">
+<div class="okcircle"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Demande envoyée !</h1>
+<p class="muted">Un bénévole de l'APEL la valide et vous envoie un SMS de confirmation.</p></div>
+<div class="card stack"><div class="row between"><span class="muted">Déguisement</span><b>Fée</b></div>
+<div class="row between"><span class="muted">Retrait</span><b>ven. 5 déc.</b></div>
+<div class="row between"><span class="muted">Retour</span><b>ven. 12 déc.</b></div>
+<div class="row between"><span class="muted">À régler sur place</span><b>[PRIX] € + caution</b></div></div>
+<label for="r-vitrine" class="btn">Retour au catalogue</label>
+<label for="r-demandes" class="link center">Voir la demande côté bénévoles →</label></div></div></section>
+<section id="fiche-cowboy" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="photo" style="background:#F3E6D8"><label for="r-vitrine" class="icon round" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><svg aria-hidden="true" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg><span class="xs">Photo du déguisement</span></div>
+<div class="pad stack">
+<div class="row between start"><div class="col"><h1>Chapeau de cow-boy</h1><span class="muted">Enfant · Accessoire</span></div><span class="pill p-ok">Disponible</span></div>
+<div class="grid2"><div class="card col"><span class="xs muted">Location · tarif unique</span><span class="num">[PRIX] €</span></div>
+<div class="card col"><span class="xs muted">Caution</span><span class="num">[MONTANT] €</span><span class="xs muted">rendue au retour</span></div></div>
+<div><b>Déjà pris</b><p class="small muted">Libre pour le moment</p></div>
+<label for="r-reserver-cowboy" class="btn">Réserver</label></div></div></section>
+<section id="reserver-cowboy" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body"><div class="top"><label for="r-fiche-cowboy" class="icon" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><div class="col"><h1>Réserver</h1></div></div>
+<div class="pad"><div class="card row" style="margin-bottom:16px"><div class="thumb" style="background:#F3E6D8"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Chapeau de cow-boy · Enfant</b><span class="xs muted">[PRIX] € + caution [MONTANT] €</span></div></div>
+<div class="field"><label>Votre nom</label><input type="text" placeholder="Prénom et nom du parent"></div>
+<div class="row gap"><div style="flex:3"><div class="field"><label>Prénom de l'enfant</label><input type="text" placeholder="Léo"></div></div><div style="flex:2"><div class="field"><label>Classe</label><input type="text" value="CM1"></div></div></div>
+<div class="field"><label>Téléphone</label><input type="text" placeholder="06 …"></div>
+<div class="row gap"><div style="flex:1"><div class="field"><label>Retrait le</label><input type="text" value="ven. 5 déc."></div></div><div style="flex:1"><div class="field"><label>Retour le</label><input type="text" value="ven. 12 déc."></div></div></div>
+<div class="note">Retrait et retour : [LIEU ET HORAIRES]. Le paiement et la caution se font sur place.</div>
+<label for="r-envoye-cowboy" class="btn">Envoyer ma demande</label></div></div></section>
+<section id="envoye-cowboy" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="pad stack" style="padding-top:50px;gap:20px"><div class="center stack">
+<div class="okcircle"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Demande envoyée !</h1>
+<p class="muted">Un bénévole de l'APEL la valide et vous envoie un SMS de confirmation.</p></div>
+<div class="card stack"><div class="row between"><span class="muted">Déguisement</span><b>Chapeau de cow-boy</b></div>
+<div class="row between"><span class="muted">Retrait</span><b>ven. 5 déc.</b></div>
+<div class="row between"><span class="muted">Retour</span><b>ven. 12 déc.</b></div>
+<div class="row between"><span class="muted">À régler sur place</span><b>[PRIX] € + caution</b></div></div>
+<label for="r-vitrine" class="btn">Retour au catalogue</label>
+<label for="r-demandes" class="link center">Voir la demande côté bénévoles →</label></div></div></section>
+<section id="fiche-princesse" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="photo" style="background:#E8E4FB"><label for="r-vitrine" class="icon round" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><svg aria-hidden="true" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg><span class="xs">Photo du déguisement</span></div>
+<div class="pad stack">
+<div class="row between start"><div class="col"><h1>Princesse</h1><span class="muted">6-8 ans · Déguisement</span></div><span class="pill p-warn">Dispo le 3/12</span></div>
+<div class="grid2"><div class="card col"><span class="xs muted">Location · tarif unique</span><span class="num">[PRIX] €</span></div>
+<div class="card col"><span class="xs muted">Caution</span><span class="num">[MONTANT] €</span><span class="xs muted">rendue au retour</span></div></div>
+<div><b>Déjà pris</b><div class="card row"><span>Prêté en ce moment · dispo le 3/12</span></div></div>
+<label for="r-reserver-princesse" class="btn">Réserver</label></div></div></section>
+<section id="reserver-princesse" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body"><div class="top"><label for="r-fiche-princesse" class="icon" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><div class="col"><h1>Réserver</h1></div></div>
+<div class="pad"><div class="card row" style="margin-bottom:16px"><div class="thumb" style="background:#E8E4FB"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Princesse · 6-8 ans</b><span class="xs muted">[PRIX] € + caution [MONTANT] €</span></div></div>
+<div class="field"><label>Votre nom</label><input type="text" placeholder="Prénom et nom du parent"></div>
+<div class="row gap"><div style="flex:3"><div class="field"><label>Prénom de l'enfant</label><input type="text" placeholder="Léo"></div></div><div style="flex:2"><div class="field"><label>Classe</label><input type="text" value="CM1"></div></div></div>
+<div class="field"><label>Téléphone</label><input type="text" placeholder="06 …"></div>
+<div class="row gap"><div style="flex:1"><div class="field"><label>Retrait le</label><input type="text" value="ven. 5 déc."></div></div><div style="flex:1"><div class="field"><label>Retour le</label><input type="text" value="ven. 12 déc."></div></div></div>
+<div class="note">Retrait et retour : [LIEU ET HORAIRES]. Le paiement et la caution se font sur place.</div>
+<label for="r-envoye-princesse" class="btn">Envoyer ma demande</label></div></div></section>
+<section id="envoye-princesse" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="pad stack" style="padding-top:50px;gap:20px"><div class="center stack">
+<div class="okcircle"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Demande envoyée !</h1>
+<p class="muted">Un bénévole de l'APEL la valide et vous envoie un SMS de confirmation.</p></div>
+<div class="card stack"><div class="row between"><span class="muted">Déguisement</span><b>Princesse</b></div>
+<div class="row between"><span class="muted">Retrait</span><b>ven. 5 déc.</b></div>
+<div class="row between"><span class="muted">Retour</span><b>ven. 12 déc.</b></div>
+<div class="row between"><span class="muted">À régler sur place</span><b>[PRIX] € + caution</b></div></div>
+<label for="r-vitrine" class="btn">Retour au catalogue</label>
+<label for="r-demandes" class="link center">Voir la demande côté bénévoles →</label></div></div></section>
+<section id="fiche-lion" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="photo" style="background:#FEF3C7"><label for="r-vitrine" class="icon round" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><svg aria-hidden="true" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg><span class="xs">Photo du déguisement</span></div>
+<div class="pad stack">
+<div class="row between start"><div class="col"><h1>Lion</h1><span class="muted">3-5 ans · Déguisement</span></div><span class="pill p-ok">Disponible</span></div>
+<div class="grid2"><div class="card col"><span class="xs muted">Location · tarif unique</span><span class="num">[PRIX] €</span></div>
+<div class="card col"><span class="xs muted">Caution</span><span class="num">[MONTANT] €</span><span class="xs muted">rendue au retour</span></div></div>
+<div><b>Déjà pris</b><p class="small muted">Libre pour le moment</p></div>
+<label for="r-reserver-lion" class="btn">Réserver</label></div></div></section>
+<section id="reserver-lion" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body"><div class="top"><label for="r-fiche-lion" class="icon" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><div class="col"><h1>Réserver</h1></div></div>
+<div class="pad"><div class="card row" style="margin-bottom:16px"><div class="thumb" style="background:#FEF3C7"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Lion · 3-5 ans</b><span class="xs muted">[PRIX] € + caution [MONTANT] €</span></div></div>
+<div class="field"><label>Votre nom</label><input type="text" placeholder="Prénom et nom du parent"></div>
+<div class="row gap"><div style="flex:3"><div class="field"><label>Prénom de l'enfant</label><input type="text" placeholder="Léo"></div></div><div style="flex:2"><div class="field"><label>Classe</label><input type="text" value="CM1"></div></div></div>
+<div class="field"><label>Téléphone</label><input type="text" placeholder="06 …"></div>
+<div class="row gap"><div style="flex:1"><div class="field"><label>Retrait le</label><input type="text" value="ven. 5 déc."></div></div><div style="flex:1"><div class="field"><label>Retour le</label><input type="text" value="ven. 12 déc."></div></div></div>
+<div class="note">Retrait et retour : [LIEU ET HORAIRES]. Le paiement et la caution se font sur place.</div>
+<label for="r-envoye-lion" class="btn">Envoyer ma demande</label></div></div></section>
+<section id="envoye-lion" class="screen"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="pad stack" style="padding-top:50px;gap:20px"><div class="center stack">
+<div class="okcircle"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Demande envoyée !</h1>
+<p class="muted">Un bénévole de l'APEL la valide et vous envoie un SMS de confirmation.</p></div>
+<div class="card stack"><div class="row between"><span class="muted">Déguisement</span><b>Lion</b></div>
+<div class="row between"><span class="muted">Retrait</span><b>ven. 5 déc.</b></div>
+<div class="row between"><span class="muted">Retour</span><b>ven. 12 déc.</b></div>
+<div class="row between"><span class="muted">À régler sur place</span><b>[PRIX] € + caution</b></div></div>
+<label for="r-vitrine" class="btn">Retour au catalogue</label>
+<label for="r-demandes" class="link center">Voir la demande côté bénévoles →</label></div></div></section>
+<section id="accueil" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body">
+<div class="top between"><div class="col"><span class="small muted">Bonjour Sophie</span><h1>La Malle à costumes</h1></div><span class="avatar">S</span></div>
+<div class="pad stack">
+<label for="r-demandes" class="banner"><span class="badge">3</span><span style="flex:1">demandes de familles à valider</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></label>
+<div class="grid3"><div class="card col"><span class="num" style="color:#B45309">4</span><span class="xs muted">Loués</span></div>
+<div class="card col"><span class="num" style="color:#B42318">2</span><span class="xs muted">En retard</span></div>
+<div class="card col"><span class="num" style="color:#0F766E">4</span><span class="xs muted">Disponibles</span></div></div>
+<label for="r-inventaire" class="card row"><span class="thumb" style="background:#D7F0EC;color:#0F766E"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg></span><span class="col" style="flex:1"><b>Inventaire</b><span class="xs muted">Dernier : 2 sept. par Julie</span></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></label>
+<div class="row between"><h2>En retard</h2><label for="r-locations" class="link">Tout voir</label></div>
+<div class="card stack late"><div class="row between start"><div class="col"><b>Pirate · 6-8 ans</b><span class="small muted">Inès · CE1 · M. Martin</span></div><span class="pill p-bad">Retard 3 j</span></div><div class="row between"><span class="xs muted">Par Karim · caution reçue</span><label for="r-rendu" class="btn mini ok">Rendu</label></div></div>
+<div class="card stack late"><div class="row between start"><div class="col"><b>Couronne dorée</b><span class="small muted">Awa · CP · Mme Diallo</span></div><span class="pill p-bad">Retard 1 j</span></div><div class="row between"><span class="xs muted">Par Sophie · sans caution</span><label for="r-rendu" class="btn mini ok">Rendu</label></div></div>
+<h2>À rendre bientôt</h2>
+<div class="card stack"><div class="row between start"><div class="col"><b>Dinosaure · 4-6 ans</b><span class="small muted">Jules · MS · Mme Robin</span></div><span class="pill p-warn">mar. 1 déc.</span></div><div class="row between"><span class="xs muted">Par Julie · caution reçue</span><label for="r-rendu" class="btn mini ok">Rendu</label></div></div>
+</div>
+<label for="r-nouvelle" class="fab"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nouvelle location</label><nav class="nav"><label for="r-accueil" class="on"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/></svg>Accueil</label><label for="r-catalogue" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Catalogue</label><label for="r-locations" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Locations</label><label for="r-inventaire" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>Inventaire</label><label for="r-journal" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Journal</label></nav></div></section>
+<section id="demandes" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="top"><label for="r-accueil" class="icon" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><div class="col"><h1>Demandes des familles</h1><span class="small muted">3 à valider</span></div></div>
+<div class="pad stack">
+<div class="card stack"><div class="row between start"><div class="col"><b>Chevalier · 8-10 ans</b><span class="small muted">Léo · CM1 · M. Martin</span></div><span class="xs muted">il y a 5 min</span></div>
+<span class="small">Du ven. 5 déc. au ven. 12 déc.</span>
+<div class="row gap"><label for="r-acceptee" class="btn mini2 ok">Accepter</label><label for="r-refusee" class="btn mini2 sec">Refuser</label></div></div>
+<div class="card stack"><div class="row between start"><div class="col"><b>Fée · 4-6 ans</b><span class="small muted">Lina · GS · Mme Petit</span></div><span class="xs muted">il y a 1 h</span></div>
+<span class="small">Du ven. 19 déc. au lun. 5 janv.</span>
+<div class="row gap"><label for="r-acceptee" class="btn mini2 ok">Accepter</label><label for="r-refusee" class="btn mini2 sec">Refuser</label></div></div>
+<div class="card stack"><div class="row between start"><div class="col"><b>Chapeau de cow-boy</b><span class="small muted">Tom · CE1 · Mme Roy</span></div><span class="xs muted">hier</span></div>
+<span class="small">Du sam. 6 déc. au sam. 13 déc.</span>
+<div class="row gap"><label for="r-acceptee" class="btn mini2 ok">Accepter</label><label for="r-refusee" class="btn mini2 sec">Refuser</label></div></div>
+<p class="xs muted center">Accepter met l'article de côté et envoie un SMS à la famille.</p></div></div></section>
+<section id="acceptee" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="pad stack" style="padding-top:60px;gap:20px;text-align:center">
+<div class="okcircle "><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Demande acceptée</h1><p class="muted">Le déguisement est mis de côté et la famille reçoit un SMS de confirmation. Il apparaît dans Locations › Réservés.</p>
+<label for="r-locations-res" class="btn">Voir les réservations</label></div></div></section>
+<section id="refusee" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="pad stack" style="padding-top:60px;gap:20px;text-align:center">
+<div class="okcircle gray"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Demande refusée</h1><p class="muted">La famille est prévenue par SMS.</p>
+<label for="r-demandes" class="btn">Retour aux demandes</label></div></div></section>
+<section id="rendu" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="pad stack" style="padding-top:60px;gap:20px;text-align:center">
+<div class="okcircle "><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Retour enregistré</h1><p class="muted">Le déguisement est de nouveau disponible dans le catalogue et la caution peut être rendue.</p>
+<label for="r-accueil" class="btn">Retour à l'accueil</label></div></div></section>
+<section id="loue" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="pad stack" style="padding-top:60px;gap:20px;text-align:center">
+<div class="okcircle "><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Location enregistrée</h1><p class="muted">Elle est visible par tous les bénévoles et notée dans le journal.</p>
+<label for="r-locations" class="btn">Voir les locations</label></div></div></section>
+<section id="ajoute" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="pad stack" style="padding-top:60px;gap:20px;text-align:center">
+<div class="okcircle "><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Article ajouté</h1><p class="muted">Il apparaît dans le catalogue et dans la vitrine des familles.</p>
+<label for="r-catalogue" class="btn">Voir le catalogue</label></div></div></section>
+<section id="inv-fini" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="pad stack" style="padding-top:60px;gap:20px;text-align:center">
+<div class="okcircle "><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+<h1 class="big">Inventaire enregistré</h1><p class="muted">Résultat : 1 article manquant, 1 abîmé. La date et le bénévole sont notés dans le journal.</p>
+<label for="r-inventaire" class="btn">Retour à l'inventaire</label></div></div></section>
+<section id="catalogue" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="top between"><h1>Catalogue</h1><div class="row gap"><label for="r-inventaire" class="btn mini sec">Inventaire</label><label for="r-ajout" class="btn mini sec"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter</label></div></div>
+<div class="pad chips"><span class="chip on">Tout</span><span class="chip">Déguisements</span><span class="chip">Accessoires</span><span class="chip">Disponibles</span></div>
+<div class="pad grid2"><label for="r-nouvelle" class="item"><div class="ph short" style="background:#FDE3D3"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Pirate</b><span class="xs muted">6-8 ans</span></div><span class="pill p-bad">En retard</span></label><label for="r-nouvelle" class="item"><div class="ph short" style="background:#D7F0EC"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Dinosaure</b><span class="xs muted">4-6 ans</span></div><span class="pill p-warn">Loué</span></label><label for="r-nouvelle" class="item"><div class="ph short" style="background:#DCEBFB"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Chevalier</b><span class="xs muted">8-10 ans</span></div><span class="pill p-ok">Disponible</span></label><label for="r-nouvelle" class="item"><div class="ph short" style="background:#FEF3C7"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Couronne dorée</b><span class="xs muted">Taille unique</span></div><span class="pill p-bad">En retard</span></label><label for="r-nouvelle" class="item"><div class="ph short" style="background:#E8E4FB"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Fée</b><span class="xs muted">4-6 ans</span></div><span class="pill p-ok">Disponible</span></label><label for="r-nouvelle" class="item"><div class="ph short" style="background:#F3E6D8"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Chapeau de cow-boy</b><span class="xs muted">Enfant</span></div><span class="pill p-ok">Disponible</span></label><label for="r-nouvelle" class="item"><div class="ph short" style="background:#E8E4FB"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Princesse</b><span class="xs muted">6-8 ans</span></div><span class="pill p-warn">Loué</span></label><label for="r-nouvelle" class="item"><div class="ph short" style="background:#FEF3C7"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Lion</b><span class="xs muted">3-5 ans</span></div><span class="pill p-ok">Disponible</span></label></div><nav class="nav"><label for="r-accueil" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/></svg>Accueil</label><label for="r-catalogue" class="on"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Catalogue</label><label for="r-locations" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Locations</label><label for="r-inventaire" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>Inventaire</label><label for="r-journal" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Journal</label></nav></div></section>
+<section id="ajout" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="top"><label for="r-catalogue" class="icon" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><div class="col"><h1>Ajouter un article</h1></div></div><div class="pad">
+<div class="field"><label>Nom</label><input type="text" placeholder="Ex. : Astronaute"></div>
+<div class="row gap"><div style="flex:1"><div class="field"><label>Type</label><input type="text" value="Déguisement"></div></div><div style="flex:1"><div class="field"><label>Taille</label><input type="text" value="6-8 ans"></div></div></div>
+<div class="field"><label>Dans le sac</label><input type="text" placeholder="Ex. : combinaison, casque"></div>
+<div class="field"><label>Photo</label><div class="card center muted small dashed">Prendre une photo</div></div>
+<label for="r-ajoute" class="btn"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Ajouter au catalogue</label></div></div></section>
+<section id="nouvelle" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="top"><label for="r-accueil" class="icon" aria-label="Retour"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></label><div class="col"><h1>Nouvelle location</h1></div></div><div class="pad">
+<div class="field"><label>Article</label><input type="text" value="Chevalier · 8-10 ans"></div>
+<div class="row gap"><div style="flex:3"><div class="field"><label>Enfant</label><input type="text" placeholder="Prénom"></div></div><div style="flex:2"><div class="field"><label>Classe</label><input type="text" value="CM1"></div></div></div>
+<div class="row gap"><div style="flex:1"><div class="field"><label>Parent</label><input type="text" placeholder="Nom"></div></div><div style="flex:1"><div class="field"><label>Téléphone</label><input type="text" placeholder="06 …"></div></div></div>
+<div class="field"><label>À rendre dans</label><div class="row gap"><span class="chip on grow">1 semaine</span><span class="chip grow">2 semaines</span><span class="chip grow">3 jours</span></div></div>
+<div class="card row between" style="margin-bottom:16px"><div class="col"><b>Caution reçue</b><span class="xs muted">[MONTANT] € · chèque ou espèces</span></div><span class="toggle"><span></span></span></div>
+<label for="r-loue" class="btn"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Valider la location</label>
+<p class="xs muted center">Enregistrée par Sophie · visible par tous les bénévoles</p></div></div></section>
+<section id="locations" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="top"><h1>Locations</h1></div><div class="pad"><div class="seg"><label for="r-locations" class="on">En cours (4)</label><label for="r-locations-res" class="">Réservés (1)</label><label for="r-locations-hist" class="">Historique</label></div></div><div class="pad stack" style="margin-top:14px">
+<div class="card stack late"><div class="row between start"><div class="col"><b>Pirate · 6-8 ans</b><span class="small muted">Inès · CE1 · M. Martin</span></div><span class="pill p-bad">Retard 3 j</span></div><div class="row between"><span class="xs muted">Par Karim · caution reçue · 06 12 34 56 78</span><label for="r-rendu" class="btn mini ok">Rendu</label></div></div>
+<div class="card stack late"><div class="row between start"><div class="col"><b>Couronne dorée</b><span class="small muted">Awa · CP · Mme Diallo</span></div><span class="pill p-bad">Retard 1 j</span></div><div class="row between"><span class="xs muted">Par Sophie · sans caution · 06 12 34 56 78</span><label for="r-rendu" class="btn mini ok">Rendu</label></div></div>
+<div class="card stack"><div class="row between start"><div class="col"><b>Dinosaure · 4-6 ans</b><span class="small muted">Jules · MS · Mme Robin</span></div><span class="pill p-warn">mar. 1 déc.</span></div><div class="row between"><span class="xs muted">Par Julie · caution reçue · 07 12 34 56 78</span><label for="r-rendu" class="btn mini ok">Rendu</label></div></div>
+<div class="card stack"><div class="row between start"><div class="col"><b>Princesse · 6-8 ans</b><span class="small muted">Rose · CE2 · M. Lefèvre</span></div><span class="pill p-warn">jeu. 3 déc.</span></div><div class="row between"><span class="xs muted">Par Sophie · caution reçue · 06 12 34 56 78</span><label for="r-rendu" class="btn mini ok">Rendu</label></div></div>
+</div><nav class="nav"><label for="r-accueil" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/></svg>Accueil</label><label for="r-catalogue" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Catalogue</label><label for="r-locations" class="on"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Locations</label><label for="r-inventaire" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>Inventaire</label><label for="r-journal" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Journal</label></nav></div></section>
+<section id="locations-res" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="top"><h1>Locations</h1></div><div class="pad"><div class="seg"><label for="r-locations" class="">En cours (4)</label><label for="r-locations-res" class="on">Réservés (1)</label><label for="r-locations-hist" class="">Historique</label></div></div><div class="pad stack" style="margin-top:14px">
+<div class="card stack"><div class="row between start"><div class="col"><b>Chevalier · 8-10 ans</b><span class="small muted">Léo · CM1 · M. Martin</span></div><span class="pill p-warn">Retrait 5 déc.</span></div><div class="row between"><span class="xs muted">Acceptée par Sophie · SMS envoyé</span><label for="r-loue" class="btn mini ">Retiré</label></div></div>
+<p class="xs muted center">« Retiré » : la famille est venue chercher le déguisement, la location démarre.</p>
+</div><nav class="nav"><label for="r-accueil" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/></svg>Accueil</label><label for="r-catalogue" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Catalogue</label><label for="r-locations" class="on"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Locations</label><label for="r-inventaire" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>Inventaire</label><label for="r-journal" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Journal</label></nav></div></section>
+<section id="locations-hist" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="top"><h1>Locations</h1></div><div class="pad"><div class="seg"><label for="r-locations" class="">En cours (4)</label><label for="r-locations-res" class="">Réservés (1)</label><label for="r-locations-hist" class="on">Historique</label></div></div><div class="pad stack" style="margin-top:14px">
+<div class="card stack"><div class="row between start"><div class="col"><b>Lion · 3-5 ans</b><span class="small muted">Nino · PS · M. Bernard</span></div><span class="pill p-mute">Rendu</span></div><div class="row between"><span class="xs muted">Par Karim · caution rendue</span></div></div>
+<div class="card stack"><div class="row between start"><div class="col"><b>Fée · 4-6 ans</b><span class="small muted">Zoé · CP · Mme Moreau</span></div><span class="pill p-mute">Rendu</span></div><div class="row between"><span class="xs muted">Par Julie · caution rendue</span></div></div>
+</div><nav class="nav"><label for="r-accueil" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/></svg>Accueil</label><label for="r-catalogue" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Catalogue</label><label for="r-locations" class="on"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Locations</label><label for="r-inventaire" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>Inventaire</label><label for="r-journal" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Journal</label></nav></div></section>
+<section id="inventaire" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="top"><div class="col"><h1>Inventaire</h1><span class="small muted">Dernier inventaire : 2 sept. par Julie</span></div></div><div class="pad stack">
+<div class="card stack"><div class="row between"><b>4 / 4 vérifiés</b><span class="small muted">100 %</span></div>
+<div class="bar"><div style="width:100%"></div></div>
+<div class="row gap wrap small"><span><b style="color:#0F766E">2</b> présents</span><span><b style="color:#92400E">1</b> abîmé</span><span><b style="color:#B42318">1</b> manquant</span><span class="muted">4 chez des familles</span></div></div>
+<div class="card stack"><div class="row"><div class="thumb" style="background:#FDE3D3"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Pirate</b><span class="xs muted">6-8 ans</span></div></div><span class="small muted">Chez une famille · pas à vérifier</span></div><div class="card stack"><div class="row"><div class="thumb" style="background:#D7F0EC"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Dinosaure</b><span class="xs muted">4-6 ans</span></div></div><span class="small muted">Chez une famille · pas à vérifier</span></div><div class="card stack"><div class="row"><div class="thumb" style="background:#DCEBFB"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Chevalier</b><span class="xs muted">8-10 ans</span></div></div><div class="row gap wrap"><span class="chip on" style="background:#0F766E;border-color:#0F766E">Présent</span><span class="chip" style="">Abîmé</span><span class="chip" style="">Manquant</span></div></div><div class="card stack"><div class="row"><div class="thumb" style="background:#FEF3C7"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Couronne dorée</b><span class="xs muted">Taille unique</span></div></div><span class="small muted">Chez une famille · pas à vérifier</span></div><div class="card stack"><div class="row"><div class="thumb" style="background:#E8E4FB"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Fée</b><span class="xs muted">4-6 ans</span></div></div><div class="row gap wrap"><span class="chip on" style="background:#0F766E;border-color:#0F766E">Présent</span><span class="chip" style="">Abîmé</span><span class="chip" style="">Manquant</span></div></div><div class="card stack"><div class="row"><div class="thumb" style="background:#F3E6D8"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Chapeau de cow-boy</b><span class="xs muted">Enfant</span></div></div><div class="row gap wrap"><span class="chip" style="">Présent</span><span class="chip on" style="background:#92400E;border-color:#92400E">Abîmé</span><span class="chip" style="">Manquant</span></div></div><div class="card stack"><div class="row"><div class="thumb" style="background:#E8E4FB"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Princesse</b><span class="xs muted">6-8 ans</span></div></div><span class="small muted">Chez une famille · pas à vérifier</span></div><div class="card stack"><div class="row"><div class="thumb" style="background:#FEF3C7"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Lion</b><span class="xs muted">3-5 ans</span></div></div><div class="row gap wrap"><span class="chip" style="">Présent</span><span class="chip" style="">Abîmé</span><span class="chip on" style="background:#B42318;border-color:#B42318">Manquant</span></div></div>
+<label for="r-inv-fini" class="btn"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>Terminer l'inventaire</label></div><nav class="nav"><label for="r-accueil" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/></svg>Accueil</label><label for="r-catalogue" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Catalogue</label><label for="r-locations" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Locations</label><label for="r-inventaire" class="on"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>Inventaire</label><label for="r-journal" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Journal</label></nav></div></section>
+<section id="journal" class="screen"><div class="switch"><label for="r-vitrine" class="">Côté familles</label><label for="r-accueil" class="on">Côté bénévoles</label></div><div class="body"><div class="top"><div class="col"><h1>Journal</h1><span class="small muted">Tout ce qui se passe, en direct</span></div></div><div class="pad"><div class="label">Aujourd'hui</div><div class="row start logrow"><span class="avatar" style="background:#FDE3D3;color:#9A3412">S</span><div class="col"><span><b>Sophie</b> a accepté la demande de M. Martin pour Chevalier</span><span class="xs muted">14:32</span></div></div><div class="row start logrow"><span class="avatar" style="background:#D7F0EC;color:#115E59">K</span><div class="col"><span><b>Karim</b> a enregistré le retour de Fée, état OK</span><span class="xs muted">12:05</span></div></div><div class="row start logrow"><span class="avatar" style="background:#E8E4FB;color:#4C3BA8">J</span><div class="col"><span><b>Julie</b> a ajouté Lion (3-5 ans) au catalogue</span><span class="xs muted">10:48</span></div></div><div class="row start logrow"><span class="avatar" style="background:#FDE3D3;color:#9A3412">S</span><div class="col"><span><b>Sophie</b> a terminé l'inventaire : 1 manquant, 1 abîmé</span><span class="xs muted">9:15</span></div></div></div><nav class="nav"><label for="r-accueil" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/></svg>Accueil</label><label for="r-catalogue" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Catalogue</label><label for="r-locations" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Locations</label><label for="r-inventaire" class=""><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>Inventaire</label><label for="r-journal" class="on"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Journal</label></nav></div></section>
+<section id="vitrine" class="screen home"><div class="switch"><label for="r-vitrine" class="on">Côté familles</label><label for="r-accueil" class="">Côté bénévoles</label></div><div class="body">
+<div class="hero"><div class="small" style="opacity:.9;font-weight:600">APEL [NOM DE L'APEL]</div>
+<h1 class="big">La Malle à costumes</h1>
+<p>Louez un déguisement pour le carnaval, une fête ou un spectacle. Tarif unique : [PRIX] € la location.</p>
+<div class="search"><input type="search" placeholder="Pirate, fée, 6 ans…"></div></div>
+<div class="pad chips"><span class="chip on">Tout</span><span class="chip">Déguisements</span><span class="chip">Accessoires</span><span class="chip">4-6 ans</span><span class="chip">6-8 ans</span></div>
+<div class="pad grid2"><label for="r-fiche-pirate" class="item"><div class="ph" style="background:#FDE3D3"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Pirate</b><span class="xs muted">6-8 ans</span></div><span class="pill p-warn">Dispo le 25/11</span></label><label for="r-fiche-dino" class="item"><div class="ph" style="background:#D7F0EC"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Dinosaure</b><span class="xs muted">4-6 ans</span></div><span class="pill p-warn">Dispo le 1/12</span></label><label for="r-fiche-chevalier" class="item"><div class="ph" style="background:#DCEBFB"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Chevalier</b><span class="xs muted">8-10 ans</span></div><span class="pill p-ok">Disponible</span></label><label for="r-fiche-couronne" class="item"><div class="ph" style="background:#FEF3C7"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Couronne dorée</b><span class="xs muted">Taille unique</span></div><span class="pill p-warn">Dispo le 27/11</span></label><label for="r-fiche-fee" class="item"><div class="ph" style="background:#E8E4FB"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Fée</b><span class="xs muted">4-6 ans</span></div><span class="pill p-ok">Disponible</span></label><label for="r-fiche-cowboy" class="item"><div class="ph" style="background:#F3E6D8"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Chapeau de cow-boy</b><span class="xs muted">Enfant</span></div><span class="pill p-ok">Disponible</span></label><label for="r-fiche-princesse" class="item"><div class="ph" style="background:#E8E4FB"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Princesse</b><span class="xs muted">6-8 ans</span></div><span class="pill p-warn">Dispo le 3/12</span></label><label for="r-fiche-lion" class="item"><div class="ph" style="background:#FEF3C7"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg></div><div class="col"><b>Lion</b><span class="xs muted">3-5 ans</span></div><span class="pill p-ok">Disponible</span></label></div>
+<div class="center"><label for="r-accueil" class="link">Espace bénévoles</label></div></div></section>
+</div>
+<div class="stage">
+  <div class="switch" role="tablist" aria-label="Choisir le côté">
+    <button id="sw-pub" onclick="go('vitrine')">Côté familles</button>
+    <button id="sw-adm" onclick="if(!S.me)S.me='Sophie';go('accueil')">Côté bénévoles</button>
+    <button onclick="resetDemo()" title="Remettre la démo à zéro" aria-label="Remettre la démo à zéro">↺</button>
+  </div>
+  <div class="phone" id="app"></div>
+</div>
+<script>
+try{document.getElementById("nojs").remove()}catch(e){}
+const ICON = {
+  hanger: c => `<svg aria-hidden="true" width="${c||24}" height="${c||24}" viewBox="0 0 24 24" fill="none" stroke="#1F2340" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .6-2 1.6V11"/><path d="M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11z"/></svg>`,
+  back: `<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`,
+  plus: `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  check: `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>`,
+  chev: `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`,
+  search: `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B5F7A" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>`,
+  home: `<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/></svg>`,
+  grid: `<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>`,
+  list: `<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>`,
+  clock: `<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  box: `<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 2 2 4-4M8 16h8"/></svg>`,
+  cal: `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`
+};
+const TINTS = ['#FDE3D3','#D7F0EC','#DCEBFB','#FEF3C7','#E8E4FB','#F3E6D8'];
+const CLASSES = ['PS','MS','GS','CP','CE1','CE2','CM1','CM2'];
+const PRIX = '[PRIX]', CAUTION = '[MONTANT]', CODE = '1234';
+const day = 86400000;
+const iso = d => new Date(d).toISOString().slice(0,10);
+const today = () => iso(Date.now());
+const add = n => iso(Date.now() + n*day);
+const fmt = s => new Date(s+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+const hm = t => new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2,9);
+
+function seed(){
+  const items = [
+    ['Pirate','Déguisement','6-8 ans','Chemise, gilet, bandeau, sabre en mousse'],
+    ['Dinosaure','Déguisement','4-6 ans','Combinaison à capuche avec queue'],
+    ['Chevalier','Déguisement','8-10 ans','Tunique, cape, casque, épée et bouclier en mousse'],
+    ['Couronne dorée','Accessoire','Taille unique','Couronne réglable'],
+    ['Fée','Déguisement','4-6 ans','Robe, ailes et baguette'],
+    ['Chapeau de cow-boy','Accessoire','Enfant','Chapeau en feutre'],
+    ['Princesse','Déguisement','6-8 ans','Robe longue et diadème'],
+    ['Cape de sorcier','Accessoire','Enfant','Cape à capuche étoilée'],
+    ['Super-héros','Déguisement','8-10 ans','Combinaison, cape et masque'],
+    ['Lion','Déguisement','3-5 ans','Combinaison avec crinière']
+  ].map((a,i)=>({id:'i'+i,name:a[0],cat:a[1],size:a[2],desc:a[3],tint:TINTS[i%6]}));
+  const r = (itemId,child,classe,parent,from,to,status,by,deposit) => ({id:uid(),itemId,child,classe,parent,phone:'06 12 34 56 78',from,to,status,by,deposit,created:Date.now()-Math.random()*3*day});
+  const rentals = [
+    r('i0','Inès','CE1','M. Martin',add(-14),add(-3),'en cours','Karim',true),
+    r('i3','Awa','CP','Mme Diallo',add(-8),add(-1),'en cours','Sophie',false),
+    r('i1','Jules','MS','Mme Robin',add(-3),add(3),'en cours','Julie',true),
+    r('i6','Rose','CE2','M. Lefèvre',add(-1),add(5),'en cours','Sophie',true),
+    r('i4','Lina','GS','Mme Petit',add(7),add(14),'demande',null,false),
+    r('i5','Tom','CE1','Mme Roy',add(2),add(9),'demande',null,false),
+    r('i9','Nino','PS','M. Bernard',add(-20),add(-12),'rendu','Karim',true)
+  ];
+  const log = [
+    {who:'Julie',what:'a ajouté Lion (3-5 ans) au catalogue',t:Date.now()-26*3600000},
+    {who:'Karim',what:'a enregistré le retour de Lion, état OK',t:Date.now()-20*3600000},
+    {who:'Sophie',what:'a loué Princesse à Rose, CE2',t:Date.now()-3*3600000}
+  ];
+  return {items,rentals,log,me:null,view:'vitrine',p:{}};
+}
+let S;
+try{ S = JSON.parse(localStorage.getItem('malle-demo')) }catch(e){}
+if(!S || !S.items) S = seed();
+let UI = {f:'Tout',q:'',tab:'cours',toast:null,dep:true,ret:7};
+function save(){ try{localStorage.setItem('malle-demo',JSON.stringify(S))}catch(e){} }
+function resetDemo(){ S = seed(); UI={f:'Tout',q:'',tab:'cours',toast:null,dep:true,ret:7}; save(); render(); }
+function logit(what){ S.log.unshift({who:S.me||'Famille',what,t:Date.now()}); }
+function toast(m){ UI.toast=m; render(); clearTimeout(window._tt); window._tt=setTimeout(()=>{UI.toast=null;render()},2400); }
+function go(view,p){ S.view=view; S.p=p||{}; save(); render(); const sc=document.querySelector('.scroll'); if(sc) sc.scrollTop=0; window.scrollTo(0,0); }
+const item = id => S.items.find(i=>i.id===id);
+function state(i){
+  const act = S.rentals.find(r=>r.itemId===i.id && r.status==='en cours');
+  if(act){ const late = act.to < today(); return {k: late?'late':'out', label: late?'En retard':'Loué', pub:'Dispo le '+new Date(act.to+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'numeric'}), cls: late?'p-bad':'p-warn', r:act}; }
+  const res = S.rentals.find(r=>r.itemId===i.id && r.status==='réservé');
+  if(res) return {k:'res',label:'Réservé',pub:'Réservé',cls:'p-warn',r:res};
+  return {k:'ok',label:'Disponible',pub:'Disponible',cls:'p-ok'};
+}
+const lateDays = r => Math.round((Date.parse(today())-Date.parse(r.to))/day);
+
+/* ---------- PUBLIC ---------- */
+function vVitrine(){
+  const f=UI.f, q=UI.q.toLowerCase();
+  const list = S.items.filter(i => (f==='Tout'||i.cat===f.slice(0,-1)||i.size.startsWith(f.replace(' ans','')) ) && (!q || (i.name+' '+i.size).toLowerCase().includes(q)));
+  return `<div class="scroll nonav">
+  <div class="hero">
+    <div class="small" style="font-weight:600;opacity:.9">APEL [NOM DE L'APEL]</div>
+    <h1 style="font-size:28px;margin-top:4px">La Malle à costumes</h1>
+    <p style="margin:6px 0 0;font-size:14px;line-height:1.45">Louez un déguisement pour le carnaval, une fête ou un spectacle. Tarif unique : ${PRIX} € la location.</p>
+    <label class="sr" for="q">Rechercher</label>
+    <div class="search">${ICON.search}<input id="q" type="search" placeholder="Pirate, fée, 6 ans…" value="${esc(UI.q)}" oninput="UI.q=this.value;renderKeep('q')"></div>
+  </div>
+  <div class="pad chips" style="margin-top:14px">${['Tout','Déguisements','Accessoires','4-6 ans','6-8 ans','8-10 ans'].map(c=>`<button class="chip ${c===f?'on':''}" onclick="UI.f='${c}';render()">${c}</button>`).join('')}</div>
+  <div class="pad grid2" style="margin-top:14px">${list.map(i=>{const s=state(i);return `<button class="item" onclick="go('fiche',{id:'${i.id}'})">
+    <div class="ph" style="background:${i.tint}">${ICON.hanger(38)}</div>
+    <div class="col"><span style="font-weight:600;font-size:14px">${esc(i.name)}</span><span class="xs muted">${esc(i.size)}</span></div>
+    <span class="pill ${s.k==='ok'?'p-ok':'p-warn'}" style="align-self:flex-start;font-size:11px">${s.pub}</span></button>`}).join('') || '<div class="empty" style="grid-column:1/-1">Aucun résultat</div>'}</div>
+  <div style="text-align:center;margin-top:16px"><button class="link" onclick="go(S.me?'accueil':'login')">Espace bénévoles</button></div>
+  </div>`;
+}
+function vFiche(){
+  const i=item(S.p.id); const s=state(i);
+  const booked = S.rentals.filter(r=>r.itemId===i.id && ['en cours','réservé','demande'].includes(r.status));
+  return `<div class="scroll nonav">
+  <div style="height:260px;background:${i.tint};position:relative;display:flex;align-items:center;justify-content:center">
+    <button class="icon" aria-label="Retour" style="position:absolute;top:14px;left:14px;background:#fff;border-radius:22px" onclick="go('vitrine')">${ICON.back}</button>
+    ${ICON.hanger(96)}<span class="xs" style="position:absolute;bottom:12px;color:#3B4060">Photo du déguisement</span>
+  </div>
+  <div class="pad stack" style="margin-top:16px;gap:14px">
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="col"><h1>${esc(i.name)}</h1><span class="muted" style="font-size:14px">${esc(i.size)} · ${esc(i.cat)}</span></div><span class="pill ${s.k==='ok'?'p-ok':'p-warn'}">${s.pub}</span></div>
+    <div class="grid2" style="gap:10px">
+      <div class="card col"><span class="xs muted">Location · tarif unique</span><span class="baloo" style="font-size:22px;font-weight:800">${PRIX} €</span></div>
+      <div class="card col"><span class="xs muted">Caution</span><span class="baloo" style="font-size:22px;font-weight:800">${CAUTION} €</span><span class="xs muted">rendue au retour</span></div>
+    </div>
+    <div><h2 style="font-size:15px;font-family:Inter">Dans le sac</h2><p style="margin:6px 0 0;font-size:14px;color:#3B4060">${esc(i.desc)}</p></div>
+    <div><h2 style="font-size:15px;font-family:Inter">Déjà pris</h2>${booked.length?booked.map(r=>`<div class="card row" style="margin-top:6px;gap:10px">${ICON.cal}<span style="font-size:14px">du ${fmt(r.from)} au ${fmt(r.to)}</span></div>`).join(''):'<p class="small muted" style="margin:6px 0 0">Libre pour le moment</p>'}</div>
+    <button class="btn" onclick="go('reserver',{id:'${i.id}'})">Réserver</button>
+  </div></div>`;
+}
+function vReserver(){
+  const i=item(S.p.id);
+  return `<div class="scroll nonav"><div class="top"><button class="icon" aria-label="Retour" onclick="go('fiche',{id:'${i.id}'})">${ICON.back}</button><h1 style="font-size:24px">Réserver</h1></div>
+  <form class="pad" onsubmit="event.preventDefault();sendReq('${i.id}',this)">
+    <div class="card row" style="margin-bottom:16px"><div class="thumb" style="background:${i.tint};width:52px;height:52px">${ICON.hanger(28)}</div><div class="col"><span style="font-weight:600">${esc(i.name)} · ${esc(i.size)}</span><span class="xs muted">${PRIX} € + caution ${CAUTION} €</span></div></div>
+    <div class="field"><label for="parent">Votre nom</label><input id="parent" name="parent" required placeholder="Prénom et nom du parent"></div>
+    <div class="row" style="gap:10px;align-items:flex-start"><div class="field" style="flex:3"><label for="child">Prénom de l'enfant</label><input id="child" name="child" required></div>
+    <div class="field" style="flex:2"><label for="classe">Classe</label><select id="classe" name="classe">${CLASSES.map(c=>`<option>${c}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="phone">Téléphone</label><input id="phone" name="phone" type="tel" required placeholder="06 …"></div>
+    <div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="from">Retrait le</label><input id="from" name="from" type="date" required value="${add(2)}"></div>
+    <div class="field" style="flex:1"><label for="to">Retour le</label><input id="to" name="to" type="date" required value="${add(9)}"></div></div>
+    <div style="background:var(--warnbg);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45;color:#5C3A06;margin-bottom:16px">Retrait et retour : [LIEU ET HORAIRES]. Le paiement et la caution se font sur place.</div>
+    <button class="btn" type="submit">Envoyer ma demande</button>
+  </form></div>`;
+}
+function sendReq(id,f){
+  const d=Object.fromEntries(new FormData(f));
+  if(d.to<d.from){ toast('La date de retour est avant le retrait'); return; }
+  S.rentals.push({id:uid(),itemId:id,child:d.child,classe:d.classe,parent:d.parent,phone:d.phone,from:d.from,to:d.to,status:'demande',by:null,deposit:false,created:Date.now()});
+  S.log.unshift({who:d.parent,what:`a demandé ${item(id).name} pour ${d.child}, ${d.classe}`,t:Date.now()});
+  go('confirm',{id,from:d.from,to:d.to});
+}
+function vConfirm(){
+  const i=item(S.p.id);
+  return `<div class="scroll nonav pad" style="display:flex;flex-direction:column;gap:22px;padding-top:70px">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
+    <div style="width:116px;height:116px;border-radius:58px;background:var(--okbg);display:flex;align-items:center;justify-content:center;color:var(--ok)"><svg aria-hidden="true" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></div>
+    <h1 style="font-size:30px">Demande envoyée !</h1>
+    <p style="margin:0;font-size:15px;line-height:1.55;color:#3B4060">Un bénévole de l'APEL la valide et vous envoie un SMS de confirmation.</p>
+  </div>
+  <div class="card stack" style="padding:16px">
+    <div class="row" style="justify-content:space-between;font-size:14px"><span class="muted">Déguisement</span><b>${esc(i.name)}</b></div>
+    <div class="row" style="justify-content:space-between;font-size:14px"><span class="muted">Retrait</span><b>${fmt(S.p.from)}</b></div>
+    <div class="row" style="justify-content:space-between;font-size:14px"><span class="muted">Retour</span><b>${fmt(S.p.to)}</b></div>
+    <div class="row" style="justify-content:space-between;font-size:14px"><span class="muted">À régler sur place</span><b>${PRIX} € + caution</b></div>
+  </div>
+  <button class="btn" onclick="go('vitrine')">Retour au catalogue</button>
+  <button class="link" onclick="go(S.me?'demandes':'login')">Voir la demande côté bénévoles →</button>
+  </div>`;
+}
+
+/* ---------- BÉNÉVOLES ---------- */
+function vLogin(){
+  return `<div class="scroll nonav pad" style="display:flex;flex-direction:column;gap:26px;padding-top:50px">
+  <div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+    <div style="width:104px;height:104px;border-radius:30px;background:#FDE3D3;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 13h18"/><path d="M10 13v2h4v-2"/><path d="M5 9c0-3 3-5 7-5s7 2 7 5"/></svg></div>
+    <h1 style="font-size:30px">Espace bénévoles</h1>
+    <p class="muted" style="margin:0;font-size:15px">La Malle à costumes · APEL [NOM DE L'APEL]</p>
+  </div>
+  <form class="card" style="padding:22px;border-radius:24px" onsubmit="event.preventDefault();login(this)">
+        <div class="field"><label for="name">Ton prénom</label><input id="name" name="name" required value="Sophie"><div class="small muted" style="margin-top:6px">Il apparaît dans le journal : on sait qui a fait quoi.</div></div>
+    <button class="btn" type="submit">Entrer</button>
+  </form></div>`;
+}
+function login(f){
+  const d=Object.fromEntries(new FormData(f));
+  S.me=d.name.trim(); go('accueil');
+}
+function rentalCard(r, opts={}){
+  const i=item(r.itemId); const late = r.status==='en cours' && r.to<today();
+  const badge = r.status==='rendu'?`<span class="pill p-mute">Rendu</span>`: r.status==='refusé'?`<span class="pill p-mute">Refusé</span>`: r.status==='réservé'?`<span class="pill p-warn">Retrait ${fmt(r.from)}</span>`: late?`<span class="pill p-bad">Retard ${lateDays(r)} j</span>`:`<span class="pill p-warn">${fmt(r.to)}</span>`;
+  let actions='';
+  if(r.status==='en cours') actions=`<button class="btn sec sm" style="width:auto;padding:0 14px;color:var(--ok);border-color:var(--ok)" onclick="giveBack('${r.id}')">Rendu</button>`;
+  if(r.status==='réservé') actions=`<button class="btn sm" style="width:auto;padding:0 14px" onclick="pickUp('${r.id}')">Retiré</button>`;
+  return `<div class="card stack" style="border:1.5px solid ${late?'#F4C7C3':'#fff'}">
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="col"><span style="font-weight:600;font-size:15px">${esc(i.name)} · ${esc(i.size)}</span><span class="small muted">${esc(r.child)} · ${esc(r.classe)} · ${esc(r.parent)}</span></div>${badge}</div>
+    <div class="row" style="justify-content:space-between"><span class="xs muted">${r.by?('Par '+esc(r.by)+' · '):''}${r.deposit?'caution reçue':'sans caution'} · <span style="white-space:nowrap">${esc(r.phone)}</span></span>${actions}</div>
+  </div>`;
+}
+function giveBack(id){ const r=S.rentals.find(x=>x.id===id); r.status='rendu'; r.back=today(); logit(`a enregistré le retour de ${item(r.itemId).name} (${r.child})`); save(); toast('Retour enregistré'); }
+function pickUp(id){ const r=S.rentals.find(x=>x.id===id); r.status='en cours'; r.by=S.me; logit(`a remis ${item(r.itemId).name} à la famille de ${r.child}`); save(); toast('Remis à la famille'); }
+function nav(on){
+  const b=(v,ic,l)=>`<button class="${on===v?'on':''}" onclick="go('${v}')">${ic}${l}</button>`;
+  return `<nav class="nav">${b('accueil',ICON.home,'Accueil')}${b('catalogue',ICON.grid,'Catalogue')}${b('locations',ICON.list,'Locations')}${b('inventaire',ICON.box,'Inventaire')}${b('journal',ICON.clock,'Journal')}</nav>`;
+}
+function vAccueil(){
+  const cur=S.rentals.filter(r=>r.status==='en cours');
+  const late=cur.filter(r=>r.to<today()).sort((a,b)=>a.to<b.to?-1:1);
+  const soon=cur.filter(r=>r.to>=today()).sort((a,b)=>a.to<b.to?-1:1).slice(0,3);
+  const dem=S.rentals.filter(r=>r.status==='demande').length;
+  const res=S.rentals.filter(r=>r.status==='réservé').length;
+  const dispo=S.items.filter(i=>state(i).k==='ok').length;
+  const tile=(n,l,c)=>`<div class="card col" style="border-radius:16px"><span class="baloo" style="font-size:28px;font-weight:800;color:${c};line-height:1">${n}</span><span class="xs muted">${l}</span></div>`;
+  return `<div class="scroll">
+  <div class="top" style="justify-content:space-between"><div class="col"><span class="small muted">Bonjour ${esc(S.me)}</span><h1>La Malle à costumes</h1></div>
+    <button class="icon" style="background:#FDE3D3;color:var(--acc);border-radius:22px;font-weight:700;font-size:15px" onclick="S.me=null;go('login')" aria-label="Se déconnecter" title="Se déconnecter">${esc(S.me[0]||'?').toUpperCase()}</button></div>
+  <div class="pad stack" style="gap:14px">
+    ${dem?`<button class="banner" onclick="go('demandes')"><span class="badge">${dem}</span><span style="flex:1">demande${dem>1?'s':''} de famille${dem>1?'s':''} à valider</span>${ICON.chev}</button>`:''}
+    <div class="grid3">${tile(cur.length,'Loués','#B45309')}${tile(late.length,'En retard','#B42318')}${tile(dispo,'Disponibles','#0F766E')}</div>
+    ${res?`<button class="card row" style="border:none;font:inherit;color:inherit;cursor:pointer;text-align:left" onclick="UI.tab='res';go('locations')"><span class="pill p-warn">${res}</span><span style="flex:1;font-size:14px;font-weight:600">réservation${res>1?'s':''} à remettre</span>${ICON.chev}</button>`:''}
+    <button class="card row" style="border:none;font:inherit;color:inherit;cursor:pointer;text-align:left" onclick="go('inventaire')"><span class="thumb" style="background:#D7F0EC;color:#0F766E">${ICON.box}</span><span class="col" style="flex:1"><b style="font-size:14px">Inventaire</b><span class="xs muted">${S.invDate?'Dernier : '+fmt(S.invDate)+' par '+esc(S.invBy):'Pas encore fait · le lancer'}</span></span>${ICON.chev}</button>
+    <div class="row" style="justify-content:space-between"><h2>En retard</h2><button class="link" onclick="UI.tab='retard';go('locations')">Tout voir</button></div>
+    ${late.length?late.map(r=>rentalCard(r)).join(''):'<div class="card small muted">Aucun retard</div>'}
+    <h2>À rendre bientôt</h2>
+    ${soon.length?soon.map(r=>rentalCard(r)).join(''):'<div class="card small muted">Rien pour le moment</div>'}
+  </div></div>
+  <button class="fab" onclick="go('nouvelle')">${ICON.plus}Nouvelle location</button>${nav('accueil')}`;
+}
+function vCatalogue(){
+  const f=UI.f==='Tout'||['Déguisements','Accessoires','Disponibles'].includes(UI.f)?UI.f:'Tout';
+  const list=S.items.filter(i=>f==='Tout'||(f==='Disponibles'?state(i).k==='ok':i.cat===f.slice(0,-1)));
+  return `<div class="scroll">
+  <div class="top" style="justify-content:space-between"><h1>Catalogue</h1><div class="row" style="gap:8px"><button class="btn sec sm" style="width:auto;padding:0 12px" onclick="go('inventaire')">Inventaire</button><button class="btn sec sm" style="width:auto;padding:0 12px" onclick="go('ajout')">${ICON.plus}Ajouter</button></div></div>
+  <div class="pad chips">${['Tout','Déguisements','Accessoires','Disponibles'].map(c=>`<button class="chip ${c===f?'on':''}" onclick="UI.f='${c}';render()">${c}</button>`).join('')}</div>
+  <div class="pad grid2" style="margin-top:14px">${list.map(i=>{const s=state(i);return `<button class="item" onclick="go('nouvelle',{id:'${i.id}'})">
+    <div class="ph" style="background:${i.tint};height:80px">${ICON.hanger(34)}</div>
+    <div class="col"><span style="font-weight:600;font-size:14px">${esc(i.name)}</span><span class="xs muted">${esc(i.size)}</span></div>
+    <span class="pill ${s.cls}" style="align-self:flex-start">${s.label}</span></button>`}).join('')}</div>
+  </div>${nav('catalogue')}`;
+}
+function vAjout(){
+  return `<div class="scroll nonav"><div class="top"><button class="icon" aria-label="Retour" onclick="go('catalogue')">${ICON.back}</button><h1 style="font-size:24px">Ajouter un article</h1></div>
+  <form class="pad" onsubmit="event.preventDefault();addItem(this)">
+    <div class="field"><label for="n">Nom</label><input id="n" name="name" required placeholder="Ex. : Astronaute"></div>
+    <div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="c">Type</label><select id="c" name="cat"><option>Déguisement</option><option>Accessoire</option></select></div>
+    <div class="field" style="flex:1"><label for="s">Taille</label><select id="s" name="size"><option>3-5 ans</option><option>4-6 ans</option><option>6-8 ans</option><option>8-10 ans</option><option>Taille unique</option><option>Enfant</option><option>Adulte</option></select></div></div>
+    <div class="field"><label for="d">Dans le sac</label><input id="d" name="desc" placeholder="Ex. : combinaison, casque"></div>
+    <div class="field"><label>Photo</label><div class="card small muted" style="text-align:center;padding:22px;border:1.5px dashed var(--line)">Prendre une photo (dans la vraie app)</div></div>
+    <button class="btn" type="submit">${ICON.check}Ajouter au catalogue</button>
+  </form></div>`;
+}
+function addItem(f){ const d=Object.fromEntries(new FormData(f)); S.items.unshift({id:uid(),name:d.name,cat:d.cat,size:d.size,desc:d.desc||'—',tint:TINTS[S.items.length%6]}); logit(`a ajouté ${d.name} (${d.size}) au catalogue`); go('catalogue'); toast('Article ajouté'); }
+function vNouvelle(){
+  const free=S.items.filter(i=>state(i).k==='ok');
+  const sel=S.p.id && state(item(S.p.id)).k==='ok'?S.p.id:(free[0]||{}).id;
+  if(S.p.id && state(item(S.p.id)).k!=='ok'){ const s=state(item(S.p.id)); return `<div class="scroll nonav"><div class="top"><button class="icon" aria-label="Retour" onclick="go('catalogue')">${ICON.back}</button><h1 style="font-size:24px">${esc(item(S.p.id).name)}</h1></div><div class="pad stack"><div class="card small">Cet article est <b>${s.label.toLowerCase()}</b>.</div>${s.r?rentalCard(s.r):''}<button class="btn sec" onclick="go('catalogue')">Retour au catalogue</button></div></div>`; }
+  return `<div class="scroll nonav"><div class="top"><button class="icon" aria-label="Retour" onclick="go('accueil')">${ICON.back}</button><h1 style="font-size:24px">Nouvelle location</h1></div>
+  <form class="pad" onsubmit="event.preventDefault();newRental(this)">
+    <div class="field"><label for="it">Article</label><select id="it" name="itemId">${free.map(i=>`<option value="${i.id}" ${i.id===sel?'selected':''}>${esc(i.name)} · ${esc(i.size)}</option>`).join('')}</select></div>
+    <div class="row" style="gap:10px;align-items:flex-start"><div class="field" style="flex:3"><label for="ch">Enfant</label><input id="ch" name="child" required placeholder="Prénom"></div>
+    <div class="field" style="flex:2"><label for="cl">Classe</label><select id="cl" name="classe">${CLASSES.map(c=>`<option>${c}</option>`).join('')}</select></div></div>
+    <div class="row" style="gap:10px"><div class="field" style="flex:1"><label for="pa">Parent</label><input id="pa" name="parent" required placeholder="Nom"></div>
+    <div class="field" style="flex:1"><label for="ph">Téléphone</label><input id="ph" name="phone" type="tel" required></div></div>
+    <div class="field"><label>À rendre dans</label><div class="row" style="gap:8px">${[[7,'1 semaine'],[14,'2 semaines'],[3,'3 jours']].map(([n,l])=>`<button type="button" class="chip ${UI.ret===n?'on':''}" style="flex:1;height:44px" onclick="UI.ret=${n};keepForm(this.form)">${l}</button>`).join('')}</div><div class="small muted" style="margin-top:6px">Retour prévu : ${fmt(add(UI.ret))}</div></div>
+    <div class="card row" style="justify-content:space-between;margin-bottom:16px"><div class="col"><span style="font-weight:600;font-size:14px">Caution reçue</span><span class="xs muted">${CAUTION} € · chèque ou espèces</span></div><button type="button" class="toggle ${UI.dep?'on':''}" aria-pressed="${UI.dep}" aria-label="Caution reçue" onclick="UI.dep=!UI.dep;keepForm(this.form)"><span></span></button></div>
+    <button class="btn" type="submit">${ICON.check}Valider la location</button>
+    <div class="xs muted" style="text-align:center;margin-top:8px">Enregistrée par ${esc(S.me)} · visible par tous les bénévoles</div>
+  </form></div>`;
+}
+let FORMKEEP=null;
+function keepForm(f){ FORMKEEP=Object.fromEntries(new FormData(f)); render(); const g=document.querySelector('form'); if(g&&FORMKEEP){ for(const [k,v] of Object.entries(FORMKEEP)){ if(g.elements[k]) g.elements[k].value=v; } } FORMKEEP=null; }
+function newRental(f){
+  const d=Object.fromEntries(new FormData(f)); if(!d.itemId){toast('Aucun article disponible');return;}
+  S.rentals.push({id:uid(),itemId:d.itemId,child:d.child,classe:d.classe,parent:d.parent,phone:d.phone,from:today(),to:add(UI.ret),status:'en cours',by:S.me,deposit:UI.dep,created:Date.now()});
+  logit(`a loué ${item(d.itemId).name} à ${d.child}, ${d.classe}`); UI.tab='cours'; go('locations'); toast('Location enregistrée');
+}
+function vLocations(){
+  const cur=S.rentals.filter(r=>r.status==='en cours'), late=cur.filter(r=>r.to<today()), res=S.rentals.filter(r=>r.status==='réservé');
+  const hist=S.rentals.filter(r=>['rendu','refusé'].includes(r.status));
+  const tabs=[['cours',`En cours (${cur.length})`],['res',`Réservés (${res.length})`],['hist','Historique']];
+  if(UI.tab==='retard') UI.tab='cours';
+  const list = UI.tab==='res'?res: UI.tab==='hist'?hist.slice().reverse(): [...late.sort((a,b)=>a.to<b.to?-1:1), ...cur.filter(r=>r.to>=today()).sort((a,b)=>a.to<b.to?-1:1)];
+  return `<div class="scroll"><div class="top"><h1>Locations</h1></div>
+  <div class="pad"><div class="seg">${tabs.map(([k,l])=>`<button class="${UI.tab===k?'on':''}" onclick="UI.tab='${k}';render()">${l}</button>`).join('')}</div></div>
+  <div class="pad stack" style="margin-top:14px">${list.length?list.map(r=>rentalCard(r)).join(''):'<div class="empty">Rien ici pour le moment</div>'}</div>
+  </div>${nav('locations')}`;
+}
+function vJournal(){
+  const col={}; const pal=[['#FDE3D3','#9A3412'],['#D7F0EC','#115E59'],['#E8E4FB','#4C3BA8'],['#DCEBFB','#1E40AF'],['#FEF3C7','#92400E']];
+  let k=0; const c=w=>col[w]||(col[w]=pal[k++%pal.length]);
+  const groups={}; S.log.forEach(e=>{const d=iso(e.t); (groups[d]=groups[d]||[]).push(e)});
+  const label=d=>d===today()?"Aujourd'hui":d===add(-1)?'Hier':fmt(d);
+  return `<div class="scroll"><div class="top"><div class="col"><h1>Journal</h1><span class="small muted">Tout ce qui se passe, en direct</span></div></div>
+  <div class="pad">${Object.keys(groups).sort().reverse().map(d=>`<div class="xs muted" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 4px">${label(d)}</div>`+groups[d].map(e=>{const [bg,fg]=c(e.who);return `<div class="row" style="align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--soft)"><div class="avatar" style="background:${bg};color:${fg}">${esc(e.who[0]||'?').toUpperCase()}</div><div class="col" style="flex:1"><span style="font-size:14px;line-height:1.4"><b>${esc(e.who)}</b> ${esc(e.what)}</span><span class="xs muted">${hm(e.t)}</span></div></div>`}).join('')).join('')}</div>
+  </div>${nav('journal')}`;
+}
+function vDemandes(){
+  const dem=S.rentals.filter(r=>r.status==='demande').sort((a,b)=>b.created-a.created);
+  return `<div class="scroll nonav"><div class="top"><button class="icon" aria-label="Retour" onclick="go('accueil')">${ICON.back}</button><div class="col"><h1 style="font-size:24px">Demandes des familles</h1><span class="small muted">${dem.length?dem.length+' à valider':'Tout est traité'}</span></div></div>
+  <div class="pad stack">${dem.map(r=>{const i=item(r.itemId);const busy=state(i).k!=='ok';return `<div class="card stack" style="padding:14px">
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><div class="col"><span style="font-weight:600;font-size:15px">${esc(i.name)} · ${esc(i.size)}</span><span class="small muted">${esc(r.child)} · ${esc(r.classe)} · ${esc(r.parent)}</span></div><span class="xs muted">${esc(r.phone)}</span></div>
+    <span class="small">Du ${fmt(r.from)} au ${fmt(r.to)}</span>
+    ${busy?`<span class="xs" style="color:var(--bad)">Attention : l'article est actuellement ${state(i).label.toLowerCase()}</span>`:''}
+    <div class="row" style="gap:8px"><button class="btn ok sm" onclick="decide('${r.id}',true)">Accepter</button><button class="btn sec sm" onclick="decide('${r.id}',false)">Refuser</button></div>
+  </div>`}).join('')||'<div class="empty">Aucune demande en attente.<br>Faites-en une côté familles pour tester !</div>'}
+  <p class="xs muted" style="text-align:center;line-height:1.5">Accepter met l'article de côté et envoie un SMS à la famille (dans la vraie app).</p></div></div>`;
+}
+function decide(id,ok){ const r=S.rentals.find(x=>x.id===id); r.status=ok?'réservé':'refusé'; r.by=S.me; logit(`a ${ok?'accepté':'refusé'} la demande de ${r.parent} pour ${item(r.itemId).name}`); save(); toast(ok?'Demande acceptée · SMS envoyé':'Demande refusée'); }
+
+
+/* ---------- INVENTAIRE ---------- */
+function vInventaire(){
+  const inv = S.inv || (S.inv = {});
+  const rows = S.items.map(i=>({i, away: state(i).k==='out'||state(i).k==='late', v: inv[i.id]}));
+  const toCheck = rows.filter(x=>!x.away);
+  const done = toCheck.filter(x=>x.v).length;
+  const n = k => toCheck.filter(x=>x.v===k).length;
+  const pct = toCheck.length?Math.round(done*100/toCheck.length):100;
+  const btn = (id,k,l,c) => `<button class="chip ${inv[id]===k?'on':''}" style="height:38px;padding:0 10px;${inv[id]===k?'background:'+c+';border-color:'+c:''}" onclick="mark('${id}','${k}')">${l}</button>`;
+  return `<div class="scroll"><div class="top"><div class="col"><h1>Inventaire</h1><span class="small muted">${S.invDate?'Dernier inventaire : '+fmt(S.invDate)+' par '+esc(S.invBy):'Pas encore fait'}</span></div></div>
+  <div class="pad stack">
+    <div class="card stack">
+      <div class="row" style="justify-content:space-between"><b>${done} / ${toCheck.length} vérifiés</b><span class="small muted">${pct} %</span></div>
+      <div style="height:10px;border-radius:5px;background:#F3E9DC;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--ok)"></div></div>
+      <div class="row small" style="gap:14px;flex-wrap:wrap"><span><b style="color:var(--ok)">${n('ok')}</b> présents</span><span><b style="color:var(--warn)">${n('abime')}</b> abîmés</span><span><b style="color:var(--bad)">${n('manque')}</b> manquants</span><span class="muted">${rows.length-toCheck.length} chez des familles</span></div>
+    </div>
+    ${rows.map(({i,away})=>`<div class="card stack" style="gap:8px">
+      <div class="row"><div class="thumb" style="background:${i.tint}">${ICON.hanger(22)}</div><div class="col" style="flex:1"><span style="font-weight:600;font-size:15px">${esc(i.name)}</span><span class="xs muted">${esc(i.size)}</span></div></div>
+      ${away?`<span class="small muted">Chez une famille (${esc(state(i).r.child)}) · retour ${fmt(state(i).r.to)}</span>`:`<div class="row" style="gap:6px;flex-wrap:wrap">${btn(i.id,'ok','Présent','#0F766E')}${btn(i.id,'abime','Abîmé','#92400E')}${btn(i.id,'manque','Manquant','#B42318')}</div>`}
+    </div>`).join('')}
+    <button class="btn" onclick="finishInv(${done},${toCheck.length})">${ICON.check}Terminer l'inventaire</button>
+    <button class="link" onclick="S.inv={};save();render()">Recommencer à zéro</button>
+  </div></div>${nav('inventaire')}`;
+}
+function mark(id,k){ S.inv[id]=S.inv[id]===k?undefined:k; save(); render(); }
+function finishInv(done,total){
+  if(done<total){ toast(`Il reste ${total-done} article${total-done>1?'s':''} à vérifier`); return; }
+  const m=Object.values(S.inv).filter(v=>v==='manque').length, a=Object.values(S.inv).filter(v=>v==='abime').length;
+  S.invDate=today(); S.invBy=S.me; logit(`a terminé l'inventaire : ${m} manquant${m>1?'s':''}, ${a} abîmé${a>1?'s':''}`); S.inv={}; go('inventaire'); toast('Inventaire enregistré');
+}
+
+const VIEWS={inventaire:vInventaire,vitrine:vVitrine,fiche:vFiche,reserver:vReserver,confirm:vConfirm,login:vLogin,accueil:vAccueil,catalogue:vCatalogue,ajout:vAjout,nouvelle:vNouvelle,locations:vLocations,journal:vJournal,demandes:vDemandes};
+const PUBLIC=['vitrine','fiche','reserver','confirm'];
+function render(){
+  if(!PUBLIC.includes(S.view) && S.view!=='login' && !S.me) S.view='login';
+  if(!VIEWS[S.view]) S.view='vitrine';
+  const sc=document.querySelector('.scroll'); const top=sc?sc.scrollTop:0; const wy=window.scrollY;
+  document.getElementById('app').innerHTML = VIEWS[S.view]() + (UI.toast?`<div class="toast" role="status">${esc(UI.toast)}</div>`:'');
+  const sc2=document.querySelector('.scroll'); if(sc2) sc2.scrollTop=top; window.scrollTo(0,wy);
+  const pub=PUBLIC.includes(S.view);
+  document.getElementById('sw-pub').className=pub?'on':''; document.getElementById('sw-adm').className=pub?'':'on';
+}
+function renderKeep(id){ const el=document.getElementById(id); const pos=el.selectionStart; render(); const n=document.getElementById(id); n.focus(); try{n.setSelectionRange(pos,pos)}catch(e){} }
+render();
+</script>
+</body>
+</html>
